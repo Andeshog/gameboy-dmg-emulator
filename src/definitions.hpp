@@ -43,6 +43,12 @@ constexpr auto system_clock_frequency = 4194304;  // Hz
 constexpr auto vram_size = 8192;
 constexpr auto ram_size = 8192;
 constexpr auto max_rom_size = 132768;
+constexpr auto cartridge_header_start = 0x0100;
+constexpr auto cartridge_header_end = 0x014F;
+constexpr auto nintendo_logo_start = 0x0104;
+constexpr auto nintendo_logo_end = 0x0133;
+constexpr auto title_start = 0x0134;
+constexpr auto title_end = 0x0143;
 
 struct Registers {
   uint8_t a{};

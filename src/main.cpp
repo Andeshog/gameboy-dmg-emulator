@@ -14,21 +14,19 @@ while running:
 
 #include <spdlog/spdlog.h>
 
+#include "definitions.hpp"
 #include "utils.hpp"
 
 int main() {
   auto rom = gbdmg::utils::load_rom_from_file(DEFAULT_ROM_PATH);
   if (!rom) {
+    SPDLOG_ERROR("Failed to open ROM: {}", rom.error());
     return 1;
   }
   auto rom_vec = rom.value();
-  constexpr auto max_count = 10;
-  for (auto i = 0; i < rom_vec.size(); ++i) {
-    auto byte = rom_vec[i];
-    // SPDLOG_INFO("byte: {:02X}", byte);
-    if (byte == 0xCB) {
-      assert(i + 1 < rom_vec.size() && "out of bounds");
-      SPDLOG_INFO("CB prefix, next byte is {:0X}", rom_vec[i + 1]);
-    }
-  }
+  auto range = gbdmg::utils::DataRange{
+      .start = gbdmg::definitions::cartridge_header_start,
+      .end = gbdmg::definitions::cartridge_header_end};
+  // gbdmg::utils::dump_hex(rom_vec, range);
+  gbdmg::utils::disassemble(rom_vec, range);
 }
