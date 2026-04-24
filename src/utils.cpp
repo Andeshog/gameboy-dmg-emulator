@@ -2,6 +2,8 @@
 
 #include <spdlog/spdlog.h>
 
+#include <algorithm>
+#include <array>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
@@ -26,16 +28,6 @@ constexpr std::string_view ascii_art = R"(
                                          |___/
 )";
 
-void gbdmg::utils::dump_hex(const std::vector<uint8_t>& data,
-                            const DataRange& range) {
-  assert(range.end < data.size());
-  SPDLOG_INFO("Dumping hex data in range [0x{:04X} - 0x{:04X}]:", range.start,
-              range.end);
-  for (auto i = range.start; i < range.end; ++i) {
-    SPDLOG_INFO("0x{:02X}", data[i]);
-  }
-}
-
 void gbdmg::utils::disassemble(const std::vector<uint8_t>& data,
                                const DataRange& range) {
   assert(range.end < data.size());
@@ -47,6 +39,67 @@ void gbdmg::utils::disassemble(const std::vector<uint8_t>& data,
     SPDLOG_INFO("0x{:02X} - {}", opcode, opcode_info.mnemonic);
     i += opcode_info.instruction_size - 1;
   }
+}
+
+std::array<uint8_t, gbdmg::definitions::nintendo_logo_size>
+gbdmg::utils::get_nintendo_logo(std::vector<uint8_t> rom) {
+  std::array<uint8_t, definitions::nintendo_logo_size> nintendo_logo{};
+  std::copy_n(rom.begin() + definitions::nintendo_logo_start,
+              definitions::nintendo_logo_size, nintendo_logo.begin());
+  return nintendo_logo;
+}
+
+std::vector<uint8_t> gbdmg::utils::render_nintendo_logo(
+    const std::array<uint8_t, definitions::nintendo_logo_size>& data) {
+  assert(data.size() == definitions::nintendo_logo_size &&
+         "Size mismatch for nintendo logo");
+  std::vector<uint8_t> output_framebuffer(
+      definitions::nintendo_logo_height * definitions::nintendo_logo_width, 0);
+
+  constexpr auto num_cols = 12;
+  constexpr auto num_rows_per_half = 4;
+
+  // Top half: rows 0-3
+  for (auto col = 0; col < num_cols; ++col) {
+    auto first_byte = data[col * 2];
+    auto second_byte = data[col * 2 + 1];
+
+    std::array<uint8_t, 4> nibbles = {
+        extract_high_nibble(first_byte),   // row 0
+        extract_low_nibble(first_byte),    // row 1
+        extract_high_nibble(second_byte),  // row 2
+        extract_low_nibble(second_byte),   // row 3
+    };
+
+    for (auto row = 0; row < num_rows_per_half; ++row) {
+      for (auto bit = 0; bit < 4; ++bit) {
+        output_framebuffer[row * 48 + col * 4 + bit] =
+            (nibbles[row] >> (3 - bit)) & 1;
+      }
+    }
+  }
+
+  // Bottom half: rows 4-7
+  for (auto col = 0; col < num_cols; ++col) {
+    auto first_byte = data[24 + col * 2];
+    auto second_byte = data[24 + col * 2 + 1];
+
+    std::array<uint8_t, 4> nibbles = {
+        extract_high_nibble(first_byte),
+        extract_low_nibble(first_byte),
+        extract_high_nibble(second_byte),
+        extract_low_nibble(second_byte),
+    };
+
+    for (auto row = 0; row < num_rows_per_half; ++row) {
+      for (auto bit = 0; bit < 4; ++bit) {
+        output_framebuffer[(row + 4) * 48 + col * 4 + bit] =
+            (nibbles[row] >> (3 - bit)) & 1;
+      }
+    }
+  }
+
+  return output_framebuffer;
 }
 
 std::expected<std::vector<uint8_t>, std::string>

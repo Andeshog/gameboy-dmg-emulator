@@ -47,8 +47,14 @@ constexpr auto cartridge_header_start = 0x0100;
 constexpr auto cartridge_header_end = 0x014F;
 constexpr auto nintendo_logo_start = 0x0104;
 constexpr auto nintendo_logo_end = 0x0133;
+constexpr auto nintendo_logo_size = nintendo_logo_end - nintendo_logo_start + 1;
+constexpr auto nintendo_logo_height = 8;
+constexpr auto nintendo_logo_width = 48;
 constexpr auto title_start = 0x0134;
 constexpr auto title_end = 0x0143;
+constexpr auto display_width = 144;
+constexpr auto display_height = 160;
+constexpr auto display_size = display_width * display_height;
 
 struct Registers {
   uint8_t a{};

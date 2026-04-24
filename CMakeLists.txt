@@ -11,6 +11,7 @@ find_package(spdlog REQUIRED)
 
 add_executable(${PROJECT_NAME} src/main.cpp
     src/utils.cpp
+    src/sdl.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE src)
