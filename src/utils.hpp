@@ -23,7 +23,9 @@ struct DataRange {
 void shift_left_by();
 void shift_right_by();
 void mask();
+// TODO: Get and show the rest of the header info
 void cartridge_header(const std::vector<uint8_t>& data);
+std::string get_title(const std::vector<uint8_t>& data);
 std::array<uint8_t, definitions::nintendo_logo_size> get_nintendo_logo(
     std::vector<uint8_t> rom);
 std::vector<uint8_t> render_nintendo_logo(
@@ -75,6 +77,9 @@ constexpr uint8_t extract_low_nibble(uint8_t byte) {
   return masked_byte;
 }
 
+constexpr uint8_t extract_high(uint16_t bytes) { return (bytes >> 8) & 0xFF; }
+constexpr uint8_t extract_low(uint16_t bytes) { return bytes & 0xFF; }
+
 constexpr std::array<bool, 8> extract_bits(uint8_t byte) {
   std::array<bool, 8> bits{};
   for (auto i = 0; i < 8; ++i) {
@@ -82,6 +87,86 @@ constexpr std::array<bool, 8> extract_bits(uint8_t byte) {
   }
   return bits;
 }
+
+constexpr uint8_t get_cartridge_type(const std::vector<uint8_t>& rom) {
+  assert(rom.size() > definitions::cartridge_type_addr);
+  return rom[definitions::cartridge_type_addr];
+}
+
+constexpr uint16_t make_u16(uint8_t high, uint8_t low) {
+  return (high << 8) | low;
+}
+
+constexpr uint8_t read_memory(definitions::GameBoyState& state, uint16_t addr) {
+  // https://gbdev.io/pandocs/Memory_Map.html#memory-map
+  using namespace gbdmg::definitions;
+  if (addr <= rom_bank_end) {
+    return state.rom[addr];
+  }
+  if (addr >= video_ram_start && addr <= video_ram_end) {
+    return state.vram[addr - video_ram_start];
+  }
+  if (addr >= work_ram_start && addr <= work_ram_end) {
+    return state.ram[addr - work_ram_start];
+  }
+  if (addr >= echo_ram_start && addr <= echo_ram_end) {
+    return state.ram[addr - echo_ram_start];
+  }
+  if (addr >= oam_start && addr <= oam_end) {
+    return state.oam[addr - oam_start];
+  }
+  if (addr >= io_start && addr <= io_end) {
+    return state.io[addr - io_start];
+  }
+  if (addr >= high_ram_start && addr <= high_ram_end)
+    return state.hram[addr - high_ram_start];
+  if (addr == interrupt_enable_register) {
+    return state.ie;
+  }
+  return 0xFF;
+}
+
+constexpr void write_memory(definitions::GameBoyState& state, uint16_t addr,
+                            uint8_t value) {
+  // https://gbdev.io/pandocs/Memory_Map.html#memory-map
+  using namespace gbdmg::definitions;
+  if (addr <= rom_bank_end) {
+    return;
+  }
+  if (addr >= video_ram_start && addr <= video_ram_end) {
+    state.vram[addr - video_ram_start] = value;
+    return;
+  }
+  if (addr >= work_ram_start && addr <= work_ram_end) {
+    state.ram[addr - work_ram_start] = value;
+    return;
+  }
+  if (addr >= echo_ram_start && addr <= echo_ram_end) {
+    state.ram[addr - echo_ram_start] = value;
+    return;
+  }
+  if (addr >= oam_start && addr <= oam_end) {
+    state.oam[addr - oam_start] = value;
+    return;
+  }
+  if (addr >= io_start && addr <= io_end) {
+    if (addr == serial_transfer_end && (value & 0x80)) {  // 0x80 = 1<7 zeros>
+      SPDLOG_INFO("{}", static_cast<char>(
+                            state.io[0x01]));  // Print serial transer data
+    }
+    state.io[addr - io_start] = value;
+    return;
+  }
+  if (addr >= high_ram_start && addr <= high_ram_end) {
+    state.hram[addr - high_ram_start] = value;
+    return;
+  }
+  if (addr == interrupt_enable_register) {
+    state.ie = value;
+    return;
+  }
+}
+
 }  // namespace gbdmg::utils
 
 #endif

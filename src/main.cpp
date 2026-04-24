@@ -16,31 +16,43 @@ while running:
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_oldnames.h>
 #include <SDL3/SDL_video.h>
+#include <spdlog/cfg/env.h>
 #include <spdlog/spdlog.h>
 
 #include <cassert>
 #include <chrono>
 #include <cstdint>
+#include <filesystem>
+#include <thread>
 #include <vector>
 
+#include "cpu.hpp"
 #include "definitions.hpp"
 #include "sdl.hpp"
 #include "utils.hpp"
 
-int main() {
-  auto rom = gbdmg::utils::load_rom_from_file(DEFAULT_ROM_PATH);
+int main(int argc, char** argv) {
+  spdlog::cfg::load_env_levels();
+  auto rom_path = [&]() -> std::filesystem::path {
+    if (argc == 2) {
+      return std::filesystem::path{argv[1]};
+    } else {
+      return std::filesystem::path{DEFAULT_ROM_PATH};
+    }
+  }();
+  auto rom = gbdmg::utils::load_rom_from_file(rom_path);
   if (!rom) {
     SPDLOG_ERROR("Failed to open ROM: {}", rom.error());
     return 1;
   }
   auto rom_vec = rom.value();
+  auto state = gbdmg::definitions::GameBoyState{};
+  state.rom = rom_vec;
   auto range = gbdmg::utils::DataRange{
-      .start = gbdmg::definitions::cartridge_header_start,
-      .end = gbdmg::definitions::cartridge_header_end};
+      .start = gbdmg::definitions::program_start_addr, .end = 0x0170};
   // gbdmg::utils::dump_hex(rom_vec, range);
-  gbdmg::utils::disassemble(rom_vec, range);
+  // gbdmg::utils::disassemble(rom_vec, range);
   auto nintendo_logo = gbdmg::utils::get_nintendo_logo(rom_vec);
-  gbdmg::utils::dump_hex(nintendo_logo);
   std::vector<uint8_t> framebuffer(gbdmg::definitions::display_size, 0);
 
   // Center the logo
@@ -62,19 +74,18 @@ int main() {
     return 1;
   }
   auto host = host_result.value();
-  // sdl::render(framebuffer, host);
+  sdl::render(framebuffer, host);
 
-  // std::vector<uint8_t> framebuffer(gbdmg::definitions::display_size, 0);
   bool quit = false;
   while (!quit) {
-    const auto frame_start = std::chrono::steady_clock::now();
     SDL_Event e;
-    while (SDL_PollEvent(&e)) {
-      if (e.type == SDL_EVENT_QUIT) {
-        quit = true;
-      }
+    SDL_WaitEvent(&e);
+    if (e.type == SDL_EVENT_QUIT) {
+      quit = true;
+    } else if (e.type == SDL_EVENT_KEY_DOWN &&
+               e.key.scancode == SDL_SCANCODE_SPACE) {
+      gbdmg::cpu::cpu_cycle(state);
     }
-    sdl::render(framebuffer, host);
   }
   return 0;
 }

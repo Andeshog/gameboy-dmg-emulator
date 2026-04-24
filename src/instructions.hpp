@@ -9,17 +9,44 @@ namespace gbdmg::instructions {
 struct OpcodeInfo {
   std::string mnemonic{"UNKNOWN"};
   uint8_t instruction_size{1};
-  uint8_t cycle_count{1};
+  uint8_t cycle_count{4};
 };
 constexpr auto opcode_table = []() {
   std::array<OpcodeInfo, 256> opcodes{};
 
   // FILL OPCODES
   opcodes[0x00] = {.mnemonic = "NOP", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0x0E] = {
+      .mnemonic = "LD C, n8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0x11] = {
+      .mnemonic = "LD DE, n16", .instruction_size = 3, .cycle_count = 12};
+  opcodes[0x20] = {
+      .mnemonic = "JR NZ, r8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0x21] = {
+      .mnemonic = "LD HL, n16", .instruction_size = 3, .cycle_count = 12};
+  opcodes[0x2A] = {
+      .mnemonic = "LD A, [HL+]", .instruction_size = 1, .cycle_count = 8};
+  opcodes[0x46] = {
+      .mnemonic = "LD r, (HL)", .instruction_size = 1, .cycle_count = 8};
+  opcodes[0x47] = {
+      .mnemonic = "LD B, A", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0x7B] = {
+      .mnemonic = "LD A, E", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0x7E] = {
+      .mnemonic = "LD A, (HL)", .instruction_size = 1, .cycle_count = 8};
+  opcodes[0xA0] = {
+      .mnemonic = "AND A, B", .instruction_size = 1, .cycle_count = 4};
   opcodes[0xC3] = {
       .mnemonic = "JP a16", .instruction_size = 3, .cycle_count = 16};
+  opcodes[0xC9] = {.mnemonic = "RET", .instruction_size = 1, .cycle_count = 16};
+  opcodes[0xCD] = {
+      .mnemonic = "CALL a16", .instruction_size = 3, .cycle_count = 24};
   opcodes[0xCE] = {
       .mnemonic = "ADC A, d8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0xE6] = {
+      .mnemonic = "AND d8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0xF0] = {
+      .mnemonic = "LDH A, (a8)", .instruction_size = 2, .cycle_count = 12};
 
   // END FILL
 

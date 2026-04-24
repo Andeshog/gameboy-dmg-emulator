@@ -41,6 +41,17 @@ void gbdmg::utils::disassemble(const std::vector<uint8_t>& data,
   }
 }
 
+std::string gbdmg::utils::get_title(const std::vector<uint8_t>& data) {
+  std::string title{};
+  for (auto i = definitions::title_start; i <= definitions::title_end; ++i) {
+    if (data[i] == 0x00) {
+      break;  // null terminator
+    }
+    title += static_cast<char>(data[i]);
+  }
+  return title;
+}
+
 std::array<uint8_t, gbdmg::definitions::nintendo_logo_size>
 gbdmg::utils::get_nintendo_logo(std::vector<uint8_t> rom) {
   std::array<uint8_t, definitions::nintendo_logo_size> nintendo_logo{};
@@ -115,7 +126,7 @@ gbdmg::utils::load_rom_from_file(const std::filesystem::path& filepath) {
     return std::unexpected("Failed to open file: " + filepath.string());
   }
   const auto file_size = file.tellg();
-  assert(file_size < gbdmg::definitions::max_rom_size &&
+  assert(file_size <= gbdmg::definitions::max_rom_size &&
          "ROM size exceeds maximum allowed size");
   assert(file_size > 0 && "ROM file is empty");
   file.seekg(0, std::ios::beg);
@@ -126,5 +137,8 @@ gbdmg::utils::load_rom_from_file(const std::filesystem::path& filepath) {
   if (!file.read(reinterpret_cast<char*>(data.data()), file_size)) {
     return std::unexpected("Failed to read file: " + filepath.string());
   }
+  SPDLOG_INFO("Game name: {}", get_title(data));
+  // TODO: Support printing out the type in words
+  SPDLOG_INFO("Cartridge type: {}", get_cartridge_type(data));
   return data;
 }
