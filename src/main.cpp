@@ -20,10 +20,8 @@ while running:
 #include <spdlog/spdlog.h>
 
 #include <cassert>
-#include <chrono>
 #include <cstdint>
 #include <filesystem>
-#include <thread>
 #include <vector>
 
 #include "cpu.hpp"
@@ -48,8 +46,8 @@ int main(int argc, char** argv) {
   auto rom_vec = rom.value();
   auto state = gbdmg::definitions::GameBoyState{};
   state.rom = rom_vec;
-  auto range = gbdmg::utils::DataRange{
-      .start = gbdmg::definitions::program_start_addr, .end = 0x0170};
+  // auto range = gbdmg::utils::DataRange{
+  //     .start = gbdmg::definitions::program_start_addr, .end = 0x0170};
   // gbdmg::utils::dump_hex(rom_vec, range);
   // gbdmg::utils::disassemble(rom_vec, range);
   auto nintendo_logo = gbdmg::utils::get_nintendo_logo(rom_vec);

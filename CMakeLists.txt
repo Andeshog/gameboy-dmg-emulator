@@ -16,6 +16,7 @@ add_executable(${PROJECT_NAME} src/main.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE src)
+target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic)
 target_compile_definitions(${PROJECT_NAME} PRIVATE DEFAULT_ROM_PATH="${CMAKE_SOURCE_DIR}/roms/tetris.gb")
 target_compile_definitions(${PROJECT_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG)
 target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3 spdlog::spdlog)
