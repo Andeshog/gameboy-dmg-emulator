@@ -76,6 +76,39 @@ constexpr auto oam_size = oam_end - oam_start + 1;
 constexpr auto interrupt_enable_register = 0xFFFF;
 constexpr auto serial_transfer_start = 0xFF01;
 constexpr auto serial_transfer_end = 0xFF02;
+// flags are the top bits of register F
+constexpr auto z_flag = 0b1000'0000;
+constexpr auto n_flag = 0b0100'0000;
+constexpr auto h_flag = 0b0010'0000;
+constexpr auto c_flag = 0b0001'0000;
+
+constexpr auto tile_size = 8 * 8 * 2;  // width * height * depth
+constexpr auto num_tiles_in_vram = 384;
+
+namespace lcd_control {
+constexpr auto lcd_and_ppu_enable_flag = 0b1000'0000;
+constexpr auto window_tile_map_flag = 0b0100'0000;
+constexpr auto window_enable_flag = 0b0010'0000;
+constexpr auto bg_and_window_tiles_flag = 0b0001'0000;
+constexpr auto bg_tile_map_area_flag = 0b0000'1000;
+constexpr auto obj_size_flag = 0b0000'0100;
+constexpr auto obj_enable_flag = 0b0000'0010;
+constexpr auto bg_and_window_enable = 0b0000'0001;
+}  // namespace lcd_control
+
+constexpr auto ly_scanline_register = 0xFF44;
+constexpr auto ly_compare_register = 0xFF45;
+constexpr auto stat_register = 0xFF41;
+
+constexpr auto num_scanlines_per_frame = 154;
+constexpr auto num_dots_per_scanline = 456;
+constexpr auto dot_per_machine_cycle = 1;
+constexpr auto mode2_num_dots = 80;
+constexpr auto mode3_num_dots_min = 172;
+constexpr auto mode3_num_dots_max = 289;
+constexpr auto mode0_num_dots_min = 87;
+constexpr auto mode0_num_dots_max = 204;
+constexpr auto mode1_num_scanlines = 10;
 
 struct Registers {
   uint8_t a{0x01};
@@ -102,6 +135,8 @@ struct GameBoyState {
   uint8_t ie{};     // interrupt enable register
   bool halted{false};
   uint64_t cycles{};
+  uint8_t ly{};
+  uint16_t ppu_cycles{};
 };
 }  // namespace gbdmg::definitions
 

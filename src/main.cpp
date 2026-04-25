@@ -74,18 +74,25 @@ int main(int argc, char** argv) {
     return 1;
   }
   auto host = host_result.value();
-  sdl::render(framebuffer, host);
+  // sdl::render(framebuffer, host);
 
   bool quit = false;
   while (!quit) {
     SDL_Event e;
-    SDL_WaitEvent(&e);
-    if (e.type == SDL_EVENT_QUIT) {
-      quit = true;
-    } else if (e.type == SDL_EVENT_KEY_DOWN &&
-               e.key.scancode == SDL_SCANCODE_SPACE) {
-      gbdmg::cpu::cpu_cycle(state);
+    while (SDL_PollEvent(&e)) {
+      if (e.type == SDL_EVENT_QUIT) {
+        quit = true;
+      }
     }
+    auto cycle_count = gbdmg::cpu::cpu_cycle(state);
+    if (!cycle_count.has_value()) {
+      quit = true;
+      break;
+    }
+    auto cycles = cycle_count.value();
+    state.cycles += cycles;
+    gbdmg::utils::step_ppu(state, cycles);
   }
+  sdl::shutdown_host(host);
   return 0;
 }

@@ -2,6 +2,7 @@
 #define GB_DMG_EMULATOR_UTILS_HPP
 
 #include <spdlog/spdlog.h>
+#include <sys/types.h>
 
 #include <algorithm>
 #include <array>
@@ -88,6 +89,20 @@ constexpr std::array<bool, 8> extract_bits(uint8_t byte) {
   return bits;
 }
 
+constexpr void set_flag(definitions::GameBoyState& state, uint8_t flag,
+                        bool condition_true) {
+  if (condition_true) {
+    state.registers.f |= flag;
+  } else {
+    // force flag addr to zero by anding with the "inverse" bit of flag
+    state.registers.f &= ~flag;
+  }
+}
+
+constexpr uint8_t get_flag(definitions::GameBoyState& state, uint8_t flag) {
+  return (state.registers.f & flag) != 0;
+}
+
 constexpr uint8_t get_cartridge_type(const std::vector<uint8_t>& rom) {
   assert(rom.size() > definitions::cartridge_type_addr);
   return rom[definitions::cartridge_type_addr];
@@ -116,6 +131,15 @@ constexpr uint8_t read_memory(definitions::GameBoyState& state, uint16_t addr) {
     return state.oam[addr - oam_start];
   }
   if (addr >= io_start && addr <= io_end) {
+    if (addr == ly_scanline_register) {
+      return state.ly;
+    }
+    if (addr == stat_register) {
+      if (state.ly >= num_scanlines_per_frame - mode1_num_scanlines) {
+        return 0x01;
+      }
+      return 0x00;
+    }
     return state.io[addr - io_start];
   }
   if (addr >= high_ram_start && addr <= high_ram_end)
@@ -164,6 +188,26 @@ constexpr void write_memory(definitions::GameBoyState& state, uint16_t addr,
   if (addr == interrupt_enable_register) {
     state.ie = value;
     return;
+  }
+}
+
+constexpr void rst(definitions::GameBoyState& state, uint8_t n) {
+  state.stack_pointer--;
+  utils::write_memory(state, state.stack_pointer--,
+                      utils::extract_high(state.program_counter));
+  utils::write_memory(state, state.stack_pointer,
+                      utils::extract_low(state.program_counter));
+  state.program_counter = utils::make_u16(0x00, n);
+}
+
+constexpr void step_ppu(definitions::GameBoyState& state, uint8_t cycles) {
+  state.ppu_cycles += cycles;
+  if (state.ppu_cycles >= definitions::num_dots_per_scanline) {
+    state.ppu_cycles -= definitions::num_dots_per_scanline;
+    state.ly++;
+    if (state.ly >= definitions::num_scanlines_per_frame) {
+      state.ly = 0;
+    }
   }
 }
 
