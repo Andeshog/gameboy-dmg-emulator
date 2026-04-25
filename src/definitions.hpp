@@ -110,6 +110,9 @@ constexpr auto mode0_num_dots_min = 87;
 constexpr auto mode0_num_dots_max = 204;
 constexpr auto mode1_num_scanlines = 10;
 
+constexpr auto last_bit_mask = 0b1000'0000;
+constexpr auto first_bit_mask = 0b0000'0001;
+
 struct Registers {
   uint8_t a{0x01};
   uint8_t b{0x00};

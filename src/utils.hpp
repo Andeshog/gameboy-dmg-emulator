@@ -103,6 +103,30 @@ constexpr uint8_t get_flag(definitions::GameBoyState& state, uint8_t flag) {
   return (state.registers.f & flag) != 0;
 }
 
+constexpr uint8_t shift_right_local(definitions::GameBoyState& state,
+                                    uint8_t value) {
+  using namespace definitions;
+  set_flag(state, c_flag, value & first_bit_mask);
+  auto result = value >> 1;
+  set_flag(state, z_flag, result == 0);
+  set_flag(state, n_flag, false);
+  set_flag(state, h_flag, false);
+  return result;
+}
+
+constexpr uint8_t rotate_right(definitions::GameBoyState& state,
+                               uint8_t value) {
+  using namespace definitions;
+  auto old_carry_flag = get_flag(state, c_flag);
+  set_flag(state, c_flag, value & first_bit_mask);
+  auto result = value >> 1;
+  result |= static_cast<uint8_t>(old_carry_flag << 7);
+  set_flag(state, z_flag, result == 0);
+  set_flag(state, n_flag, false);
+  set_flag(state, h_flag, false);
+  return result;
+}
+
 constexpr uint8_t get_cartridge_type(const std::vector<uint8_t>& rom) {
   assert(rom.size() > definitions::cartridge_type_addr);
   return rom[definitions::cartridge_type_addr];
@@ -198,6 +222,19 @@ constexpr void rst(definitions::GameBoyState& state, uint8_t n) {
   utils::write_memory(state, state.stack_pointer,
                       utils::extract_low(state.program_counter));
   state.program_counter = utils::make_u16(0x00, n);
+}
+
+constexpr void adc(definitions::GameBoyState& state, uint8_t value) {
+  auto carry = get_flag(state, definitions::c_flag) ? 1 : 0;
+  auto result = static_cast<uint16_t>(state.registers.a) + value + carry;
+
+  set_flag(state, definitions::z_flag, (result & 0xFF) == 0);
+  set_flag(state, definitions::n_flag, false);
+  set_flag(state, definitions::h_flag,
+           ((state.registers.a & 0x0F) + (value & 0x0F) + carry) > 0x0F);
+  set_flag(state, definitions::c_flag, result > 0xFF);
+
+  state.registers.a = static_cast<uint8_t>(result);
 }
 
 constexpr void step_ppu(definitions::GameBoyState& state, uint8_t cycles) {
