@@ -87,6 +87,7 @@ int main(int argc, char** argv) {
     auto cycle_count = gbdmg::cpu::cpu_cycle(state);
     if (!cycle_count.has_value()) {
       quit = true;
+      SPDLOG_INFO("Ran {} cycles.", state.cycles);
       break;
     }
     auto cycles = cycle_count.value();

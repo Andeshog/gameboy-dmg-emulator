@@ -18,6 +18,36 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
     case 0x00:
       break;
 
+    case 0x01: {
+      auto low = utils::read_memory(state, state.program_counter++);
+      auto high = utils::read_memory(state, state.program_counter++);
+      state.registers.b = high;
+      state.registers.c = low;
+      break;
+    }
+
+    case 0x03: {
+      auto bc = utils::make_u16(state.registers.b, state.registers.c);
+      bc++;
+      state.registers.b = utils::extract_high(bc);
+      state.registers.c = utils::extract_high(bc);
+      break;
+    }
+
+    case 0x05: {
+      auto old = state.registers.b--;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, state.registers.b == 0);
+      utils::set_flag(state, n_flag, true);
+      utils::set_flag(state, h_flag, (old & 0x0F) == 0x00);
+      break;
+    }
+
+    case 0x06: {
+      state.registers.b = utils::read_memory(state, state.program_counter++);
+      break;
+    }
+
     case 0x0D: {
       auto old = state.registers.c--;
       using namespace definitions;
@@ -55,6 +85,13 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x18: {
+      auto offset = static_cast<int8_t>(
+          utils::read_memory(state, state.program_counter++));
+      state.program_counter += offset;
+      break;
+    }
+
     case 0x1C: {
       auto old = state.registers.e++;
       using namespace definitions;
@@ -82,11 +119,47 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       state.registers.h = high;
       break;
     }
+
+    case 0x23: {
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      hl++;
+      state.registers.h = utils::extract_high(hl);
+      state.registers.l = utils::extract_low(hl);
+      break;
+    }
+
+    case 0x24: {
+      auto old = state.registers.h++;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, state.registers.h == 0);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag, (old & 0x0F) == 0x0F);
+      break;
+    }
+
+    case 0x28: {
+      auto offset = static_cast<int8_t>(
+          utils::read_memory(state, state.program_counter++));
+      if (!utils::get_flag(state, definitions::z_flag)) {
+        state.program_counter += offset;
+        return 12;
+      }
+      break;
+    }
     case 0x2A: {
       auto hl = utils::make_u16(state.registers.h, state.registers.l);
       state.registers.a = utils::read_memory(state, hl++);
       state.registers.h = utils::extract_high(hl);
       state.registers.l = utils::extract_low(hl);
+      break;
+    }
+
+    case 0x2C: {
+      auto old = state.registers.l++;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, state.registers.l);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag, (old & 0x0F) == 0x0F);
       break;
     }
 
@@ -97,8 +170,19 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x3E: {
+      state.registers.a = utils::read_memory(state, state.program_counter++);
+      break;
+    }
+
     case 0x47: {
       state.registers.b = state.registers.a;
+      break;
+    }
+
+    case 0x77: {
+      auto addr = utils::make_u16(state.registers.h, state.registers.l);
+      utils::write_memory(state, addr, state.registers.a);
       break;
     }
 
@@ -107,10 +191,115 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x7C: {
+      state.registers.a = state.registers.h;
+      break;
+    }
+
+    case 0x7D: {
+      state.registers.a = state.registers.l;
+      break;
+    }
+
+    case 0xB1: {
+      auto result = state.registers.a | state.registers.c;
+      state.registers.a = result;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, result == 0);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag, false);
+      utils::set_flag(state, c_flag, false);
+      break;
+    }
+
+    case 0xC1: {
+      auto low = utils::read_memory(state, state.stack_pointer++);
+      auto high = utils::read_memory(state, state.stack_pointer++);
+      state.registers.b = high;
+      state.registers.c = low;
+      break;
+    }
+
     case 0xC3: {
       auto low = utils::read_memory(state, state.program_counter++);
       auto high = utils::read_memory(state, state.program_counter++);
       state.program_counter = utils::make_u16(high, low);
+      break;
+    }
+
+    case 0xC4: {
+      auto low = utils::read_memory(state, state.program_counter++);
+      auto high = utils::read_memory(state, state.program_counter++);
+      auto nn = utils::make_u16(high, low);
+      if (!utils::get_flag(state, definitions::z_flag)) {
+        state.stack_pointer--;
+        utils::write_memory(state, state.stack_pointer--,
+                            utils::extract_high(state.program_counter));
+        utils::write_memory(state, state.stack_pointer,
+                            utils::extract_low(state.program_counter));
+        state.program_counter = nn;
+        return 24;
+      }
+      break;
+    }
+
+    case 0xC5: {
+      state.stack_pointer--;
+      utils::write_memory(state, state.stack_pointer--, state.registers.b);
+      utils::write_memory(state, state.stack_pointer, state.registers.c);
+      break;
+    }
+
+    case 0xC9: {
+      auto low = utils::read_memory(state, state.stack_pointer++);
+      auto high = utils::read_memory(state, state.stack_pointer++);
+      state.program_counter = utils::make_u16(high, low);
+      break;
+    }
+
+    case 0xCD: {
+      auto low = utils::read_memory(state, state.program_counter++);
+      auto high = utils::read_memory(state, state.program_counter++);
+      state.stack_pointer--;
+      utils::write_memory(state, state.stack_pointer--,
+                          utils::extract_high(state.program_counter));
+      utils::write_memory(state, state.stack_pointer,
+                          utils::extract_low(state.program_counter));
+      state.program_counter = utils::make_u16(high, low);
+      break;
+    }
+
+    case 0xE0: {
+      auto low = utils::read_memory(state, state.program_counter++);
+      auto addr = utils::make_u16(0xFF, low);
+      utils::write_memory(state, addr, state.registers.a);
+      break;
+    }
+
+    case 0xE1: {
+      auto low = utils::read_memory(state, state.stack_pointer++);
+      auto high = utils::read_memory(state, state.stack_pointer++);
+      state.registers.h = high;
+      state.registers.l = low;
+      break;
+    }
+
+    case 0xE5: {
+      state.stack_pointer--;
+      utils::write_memory(state, state.stack_pointer--, state.registers.h);
+      utils::write_memory(state, state.stack_pointer, state.registers.l);
+      break;
+    }
+
+    case 0xE6: {
+      auto n = utils::read_memory(state, state.program_counter++);
+      auto result = state.registers.a & n;
+      state.registers.a = result;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, result == 0);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag, true);
+      utils::set_flag(state, c_flag, false);
       break;
     }
 
@@ -122,13 +311,36 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0xF1: {
+      auto low = utils::read_memory(state, state.stack_pointer++);
+      auto high = utils::read_memory(state, state.stack_pointer++);
+      state.registers.a = high;
+      state.registers.f = low;
+      break;
+    }
+
     case 0xF3: {
       state.ime = false;
       break;
     }
 
+    case 0xF5: {
+      state.stack_pointer--;
+      utils::write_memory(state, state.stack_pointer--, state.registers.a);
+      utils::write_memory(state, state.stack_pointer, state.registers.f);
+      break;
+    }
+
     case 0xF7: {
       utils::rst(state, 0x30);
+      break;
+    }
+
+    case 0xFA: {
+      auto low = utils::read_memory(state, state.program_counter++);
+      auto high = utils::read_memory(state, state.program_counter++);
+      auto addr = utils::make_u16(high, low);
+      state.registers.a = utils::read_memory(state, addr);
       break;
     }
 
