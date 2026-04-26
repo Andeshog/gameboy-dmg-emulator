@@ -300,6 +300,8 @@ constexpr auto opcode_table = []() {
       .mnemonic = "PUSH HL", .instruction_size = 1, .cycle_count = 16};
   opcodes[0xE6] = {
       .mnemonic = "AND d8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0xE8] = {
+      .mnemonic = "ADD SP, e8", .instruction_size = 2, .cycle_count = 16};
   opcodes[0xE9] = {
       .mnemonic = "JP HL", .instruction_size = 1, .cycle_count = 4};
   opcodes[0xEA] = {
@@ -315,6 +317,8 @@ constexpr auto opcode_table = []() {
       .mnemonic = "PUSH AF", .instruction_size = 1, .cycle_count = 16};
   opcodes[0xF7] = {
       .mnemonic = "RST 0x30", .instruction_size = 1, .cycle_count = 16};
+  opcodes[0xF8] = {
+      .mnemonic = "LD HL, SP + e8", .instruction_size = 2, .cycle_count = 12};
   opcodes[0xF9] = {
       .mnemonic = "LD SP, HL", .instruction_size = 1, .cycle_count = 8};
   opcodes[0xFA] = {

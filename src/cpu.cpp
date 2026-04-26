@@ -1,11 +1,9 @@
 #include "cpu.hpp"
 
-#include <fmt/base.h>
 #include <unistd.h>
 
 #include <cstdint>
 #include <optional>
-#include <stacktrace>
 
 #include "definitions.hpp"
 #include "instructions.hpp"
@@ -1058,6 +1056,20 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0xE8: {
+      auto offset = static_cast<int8_t>(
+          utils::read_memory(state, state.program_counter++));
+      using namespace definitions;
+      utils::set_flag(state, z_flag, false);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag,
+                      ((state.stack_pointer & 0x0F) + (offset & 0x0F)) > 0x0F);
+      utils::set_flag(state, c_flag,
+                      ((state.stack_pointer & 0xFF) + (offset & 0xFF)) > 0xFF);
+      state.stack_pointer += offset;
+      break;
+    }
+
     case 0xE9: {
       auto hl = utils::make_u16(state.registers.h, state.registers.l);
       state.program_counter = hl;
@@ -1111,6 +1123,22 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
 
     case 0xF7: {
       utils::rst(state, 0x30);
+      break;
+    }
+
+    case 0xF8: {
+      auto offset = static_cast<int8_t>(
+          utils::read_memory(state, state.program_counter++));
+      using namespace definitions;
+      utils::set_flag(state, z_flag, false);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag,
+                      ((state.stack_pointer & 0x0F) + (offset & 0x0F)) > 0x0F);
+      utils::set_flag(state, c_flag,
+                      ((state.stack_pointer & 0xFF) + (offset & 0xFF)) > 0xFF);
+      auto result = state.stack_pointer + offset;
+      state.registers.h = utils::extract_high(result);
+      state.registers.l = utils::extract_low(result);
       break;
     }
 
