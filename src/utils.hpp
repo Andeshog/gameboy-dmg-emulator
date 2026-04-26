@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <expected>
 #include <filesystem>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -136,6 +137,30 @@ constexpr uint16_t make_u16(uint8_t high, uint8_t low) {
   return (high << 8) | low;
 }
 
+constexpr bool half_carry_add8(uint8_t a, uint8_t b, uint8_t carry = 0) {
+  return ((a & 0x0F) + (b & 0x0F) + carry) > 0x0F;
+}
+
+constexpr bool carry_add8(uint8_t a, uint8_t b, uint8_t carry = 0) {
+  return static_cast<uint16_t>(a) + b + carry > 0xFF;
+}
+
+constexpr bool half_carry_sub8(uint8_t a, uint8_t b, uint8_t carry = 0) {
+  return (a & 0x0F) < ((b & 0x0F) + carry);
+}
+
+constexpr bool carry_sub8(uint8_t a, uint8_t b, uint8_t carry = 0) {
+  return a < (static_cast<uint16_t>(b) + carry);
+}
+
+constexpr bool half_carry_add16(uint16_t a, uint16_t b) {
+  return ((a & 0x0FFF) + (b & 0x0FFF)) > 0x0FFF;
+}
+
+constexpr bool carry_add16(uint16_t a, uint16_t b) {
+  return static_cast<uint32_t>(a) + b > 0xFFFF;
+}
+
 constexpr uint8_t read_memory(definitions::GameBoyState& state, uint16_t addr) {
   // https://gbdev.io/pandocs/Memory_Map.html#memory-map
   using namespace gbdmg::definitions;
@@ -199,8 +224,8 @@ constexpr void write_memory(definitions::GameBoyState& state, uint16_t addr,
   }
   if (addr >= io_start && addr <= io_end) {
     if (addr == serial_transfer_end && (value & 0x80)) {  // 0x80 = 1<7 zeros>
-      SPDLOG_INFO("{}", static_cast<char>(
-                            state.io[0x01]));  // Print serial transer data
+      fmt::print("{}", static_cast<char>(
+                           state.io[0x01]));  // Print serial transer data
     }
     state.io[addr - io_start] = value;
     return;
@@ -235,6 +260,36 @@ constexpr void adc(definitions::GameBoyState& state, uint8_t value) {
   set_flag(state, definitions::c_flag, result > 0xFF);
 
   state.registers.a = static_cast<uint8_t>(result);
+}
+
+constexpr void add_hl(definitions::GameBoyState& state, uint16_t value) {
+  auto hl = utils::make_u16(state.registers.h, state.registers.l);
+  auto result = static_cast<uint32_t>(hl) + value;
+
+  set_flag(state, definitions::n_flag, false);
+  set_flag(state, definitions::h_flag, half_carry_add16(hl, value));
+  set_flag(state, definitions::c_flag, carry_add16(hl, value));
+
+  state.registers.h = extract_high(static_cast<uint16_t>(result));
+  state.registers.l = extract_low(static_cast<uint16_t>(result));
+}
+
+constexpr void cp(definitions::GameBoyState& state, uint8_t value) {
+  auto a = state.registers.a;
+  auto result = a - value;
+  set_flag(state, definitions::z_flag, result == 0);
+  set_flag(state, definitions::n_flag, true);
+  set_flag(state, definitions::h_flag, half_carry_sub8(a, value));
+  set_flag(state, definitions::c_flag, carry_sub8(a, value));
+}
+
+constexpr uint8_t swap(definitions::GameBoyState& state, uint8_t value) {
+  auto result = (extract_low_nibble(value) << 4) | extract_high_nibble(value);
+  set_flag(state, definitions::z_flag, result == 0);
+  set_flag(state, definitions::n_flag, false);
+  set_flag(state, definitions::h_flag, false);
+  set_flag(state, definitions::c_flag, false);
+  return result;
 }
 
 constexpr void step_ppu(definitions::GameBoyState& state, uint8_t cycles) {

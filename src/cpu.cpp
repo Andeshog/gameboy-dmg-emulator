@@ -31,7 +31,16 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       auto bc = utils::make_u16(state.registers.b, state.registers.c);
       bc++;
       state.registers.b = utils::extract_high(bc);
-      state.registers.c = utils::extract_high(bc);
+      state.registers.c = utils::extract_low(bc);
+      break;
+    }
+
+    case 0x04: {
+      auto old = state.registers.b++;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, state.registers.b == 0);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag, (old & 0x0F) == 0x0F);
       break;
     }
 
@@ -46,6 +55,15 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
 
     case 0x06: {
       state.registers.b = utils::read_memory(state, state.program_counter++);
+      break;
+    }
+
+    case 0x0C: {
+      auto old = state.registers.c++;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, state.registers.c == 0);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag, (old & 0x0F) == 0x0F);
       break;
     }
 
@@ -114,6 +132,15 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       utils::set_flag(state, n_flag, false);
       // If bit three overflows, i.e, 0b1111 + 0b0001
       utils::set_flag(state, h_flag, (old & 0x0F) == 0x0F);
+      break;
+    }
+
+    case 0x1D: {
+      auto old = state.registers.e--;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, state.registers.e == 0);
+      utils::set_flag(state, n_flag, true);
+      utils::set_flag(state, h_flag, (old & 0x0F) == 0x0);
       break;
     }
 
@@ -188,13 +215,52 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x27: {
+      // https://blog.ollien.com/posts/gb-daa/
+      uint8_t a = state.registers.a;
+      uint8_t correction = 0;
+      bool set_carry = false;
+      using utils::get_flag;
+      using utils::set_flag;
+      using namespace definitions;
+
+      if (get_flag(state, h_flag) ||
+          (!get_flag(state, n_flag) && (a & 0x0F) > 9)) {
+        correction |= 0x06;
+      }
+
+      if (get_flag(state, c_flag) || (!get_flag(state, n_flag) && a > 0x99)) {
+        correction |= 0x60;
+        set_carry = true;
+      }
+
+      if (get_flag(state, n_flag)) {
+        a -= correction;
+      } else {
+        a += correction;
+      }
+
+      set_flag(state, z_flag, a == 0);
+      set_flag(state, h_flag, false);
+      set_flag(state, c_flag, set_carry);
+
+      state.registers.a = a;
+      break;
+    }
+
     case 0x28: {
       auto offset = static_cast<int8_t>(
           utils::read_memory(state, state.program_counter++));
-      if (!utils::get_flag(state, definitions::z_flag)) {
+      if (utils::get_flag(state, definitions::z_flag)) {
         state.program_counter += offset;
         return 12;
       }
+      break;
+    }
+
+    case 0x29: {
+      auto value = utils::make_u16(state.registers.h, state.registers.l);
+      utils::add_hl(state, value);
       break;
     }
     case 0x2A: {
@@ -208,7 +274,7 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
     case 0x2C: {
       auto old = state.registers.l++;
       using namespace definitions;
-      utils::set_flag(state, z_flag, state.registers.l);
+      utils::set_flag(state, z_flag, state.registers.l == 0);
       utils::set_flag(state, n_flag, false);
       utils::set_flag(state, h_flag, (old & 0x0F) == 0x0F);
       break;
@@ -220,6 +286,14 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       utils::set_flag(state, z_flag, state.registers.l == 0);
       utils::set_flag(state, n_flag, true);
       utils::set_flag(state, h_flag, (old & 0x0F) == 0x0);
+      break;
+    }
+
+    case 0x2F: {
+      state.registers.a = ~state.registers.a;
+      using namespace definitions;
+      utils::set_flag(state, n_flag, true);
+      utils::set_flag(state, h_flag, true);
       break;
     }
 
@@ -245,6 +319,37 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       utils::write_memory(state, hl--, state.registers.a);
       state.registers.h = utils::extract_high(hl);
       state.registers.l = utils::extract_low(hl);
+      break;
+    }
+
+    case 0x35: {
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      auto old = utils::read_memory(state, hl);
+      auto result = old - 1;
+      utils::write_memory(state, hl, result);
+      using namespace definitions;
+      utils::set_flag(state, z_flag, result == 0);
+      utils::set_flag(state, n_flag, true);
+      utils::set_flag(state, h_flag, (old & 0x0F) == 0x0);
+      break;
+    }
+
+    case 0x38: {
+      auto offset = static_cast<int8_t>(
+          utils::read_memory(state, state.program_counter++));
+      if (utils::get_flag(state, definitions::c_flag)) {
+        state.program_counter += offset;
+        return 12;
+      }
+      break;
+    }
+
+    case 0x3C: {
+      auto old = state.registers.a++;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, state.registers.a == 0);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag, (old & 0x0F) == 0x0F);
       break;
     }
 
@@ -395,6 +500,12 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x6E: {
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      state.registers.l = utils::read_memory(state, hl);
+      break;
+    }
+
     case 0x6F: {
       state.registers.l = state.registers.a;
       break;
@@ -472,6 +583,12 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x7E: {
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      state.registers.a = utils::read_memory(state, hl);
+      break;
+    }
+
     case 0xA9: {
       auto result = state.registers.a ^ state.registers.c;
       state.registers.a = result;
@@ -487,6 +604,7 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       auto hl = utils::make_u16(state.registers.h, state.registers.l);
       auto data = utils::read_memory(state, hl);
       auto result = state.registers.a ^ data;
+      state.registers.a = result;
       using namespace definitions;
       utils::set_flag(state, z_flag, result == 0);
       utils::set_flag(state, n_flag, false);
@@ -497,6 +615,19 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
 
     case 0xB1: {
       auto result = state.registers.a | state.registers.c;
+      state.registers.a = result;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, result == 0);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag, false);
+      utils::set_flag(state, c_flag, false);
+      break;
+    }
+
+    case 0xB6: {
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      auto data = utils::read_memory(state, hl);
+      auto result = state.registers.a | data;
       state.registers.a = result;
       using namespace definitions;
       utils::set_flag(state, z_flag, result == 0);
@@ -517,11 +648,42 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0xB8: {
+      utils::cp(state, state.registers.b);
+      break;
+    }
+
+    case 0xB9: {
+      utils::cp(state, state.registers.c);
+      break;
+    }
+
+    case 0xBA: {
+      utils::cp(state, state.registers.d);
+      break;
+    }
+
+    case 0xBB: {
+      utils::cp(state, state.registers.e);
+      break;
+    }
+
     case 0xC1: {
       auto low = utils::read_memory(state, state.stack_pointer++);
       auto high = utils::read_memory(state, state.stack_pointer++);
       state.registers.b = high;
       state.registers.c = low;
+      break;
+    }
+
+    case 0xC2: {
+      auto low = utils::read_memory(state, state.program_counter++);
+      auto high = utils::read_memory(state, state.program_counter++);
+      auto nn = utils::make_u16(high, low);
+      if (!utils::get_flag(state, definitions::z_flag)) {
+        state.program_counter = nn;
+        return 16;
+      }
       break;
     }
 
@@ -640,6 +802,16 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0xD8: {
+      if (utils::get_flag(state, definitions::c_flag)) {
+        auto low = utils::read_memory(state, state.stack_pointer++);
+        auto high = utils::read_memory(state, state.stack_pointer++);
+        state.program_counter = utils::make_u16(high, low);
+        return 20;
+      }
+      break;
+    }
+
     case 0xE0: {
       auto low = utils::read_memory(state, state.program_counter++);
       auto addr = utils::make_u16(0xFF, low);
@@ -674,6 +846,12 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0xE9: {
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      state.program_counter = hl;
+      break;
+    }
+
     case 0xEA: {
       auto low = utils::read_memory(state, state.program_counter++);
       auto high = utils::read_memory(state, state.program_counter++);
@@ -693,11 +871,17 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0xF0: {
+      auto n = utils::read_memory(state, state.program_counter++);
+      state.registers.a = utils::read_memory(state, utils::make_u16(0xFF, n));
+      break;
+    }
+
     case 0xF1: {
       auto low = utils::read_memory(state, state.stack_pointer++);
       auto high = utils::read_memory(state, state.stack_pointer++);
       state.registers.a = high;
-      state.registers.f = low;
+      state.registers.f = low & 0xF0;
       break;
     }
 
@@ -755,6 +939,10 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
         }
         case 0x1F: {
           state.registers.a = utils::rotate_right(state, state.registers.a);
+          break;
+        }
+        case 0x37: {
+          state.registers.a = utils::swap(state, state.registers.a);
           break;
         }
         case 0x38: {

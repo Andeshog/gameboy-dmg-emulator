@@ -20,10 +20,14 @@ constexpr auto opcode_table = []() {
       .mnemonic = "LD BC, n16", .instruction_size = 3, .cycle_count = 12};
   opcodes[0x03] = {
       .mnemonic = "INC BC", .instruction_size = 1, .cycle_count = 8};
+  opcodes[0x04] = {
+      .mnemonic = "INC B", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x05] = {
       .mnemonic = "DEC B", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x06] = {
       .mnemonic = "LD B, n8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0x0C] = {
+      .mnemonic = "INC C", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x0D] = {
       .mnemonic = "DEC C", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x0E] = {
@@ -42,6 +46,8 @@ constexpr auto opcode_table = []() {
       .mnemonic = "LD A, (DE)", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x1C] = {
       .mnemonic = "INC E", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0x1D] = {
+      .mnemonic = "DEC E", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x1F] = {.mnemonic = "RRA", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x20] = {
       .mnemonic = "JR NZ, r8", .instruction_size = 2, .cycle_count = 8};
@@ -57,20 +63,30 @@ constexpr auto opcode_table = []() {
       .mnemonic = "DEC H", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x26] = {
       .mnemonic = "LD H, n8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0x27] = {.mnemonic = "DAA", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x28] = {
       .mnemonic = "JR Z, e8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0x29] = {
+      .mnemonic = "ADD HL, HL", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x2A] = {
       .mnemonic = "LD A, [HL+]", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x2C] = {
       .mnemonic = "INC L", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x2D] = {
       .mnemonic = "DEC L", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0x2F] = {.mnemonic = "CPL", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x30] = {
       .mnemonic = "JR NC, e8", .instruction_size = 2, .cycle_count = 8};
   opcodes[0x31] = {
       .mnemonic = "LD SP, n16", .instruction_size = 3, .cycle_count = 12};
   opcodes[0x32] = {
       .mnemonic = "LD (HL-), A", .instruction_size = 1, .cycle_count = 8};
+  opcodes[0x35] = {
+      .mnemonic = "DEC (HL)", .instruction_size = 1, .cycle_count = 12};
+  opcodes[0x38] = {
+      .mnemonic = "JR C, e8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0x3C] = {
+      .mnemonic = "INC A", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x3D] = {
       .mnemonic = "DEC A", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x3E] = {
@@ -104,31 +120,33 @@ constexpr auto opcode_table = []() {
   opcodes[0x5F] = {
       .mnemonic = "LD E, A", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x60] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD H, B", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x61] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD H, C", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x62] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD H, D", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x63] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD H, E", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x64] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD H, H", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x65] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD H, L", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x67] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD H, A", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x68] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD L, B", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x69] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD L, C", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x6A] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD L, D", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x6B] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD L, E", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x6C] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD L, H", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x6D] = {
-      .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
+      .mnemonic = "LD L, L", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0x6E] = {
+      .mnemonic = "LD L, (HL)", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x6F] = {
       .mnemonic = "LD L, A", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x70] = {
@@ -167,10 +185,22 @@ constexpr auto opcode_table = []() {
       .mnemonic = "XOR A, (HL)", .instruction_size = 1, .cycle_count = 8};
   opcodes[0xB1] = {
       .mnemonic = "OR A, C", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0xB6] = {
+      .mnemonic = "OR A, (HL)", .instruction_size = 1, .cycle_count = 8};
   opcodes[0xB7] = {
       .mnemonic = "OR A, A", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0xB8] = {
+      .mnemonic = "CP A, B", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0xB9] = {
+      .mnemonic = "CP A, C", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0xBA] = {
+      .mnemonic = "CP A, D", .instruction_size = 1, .cycle_count = 4};
+  opcodes[0xBB] = {
+      .mnemonic = "CP A, E", .instruction_size = 1, .cycle_count = 4};
   opcodes[0xC1] = {
       .mnemonic = "POP BC", .instruction_size = 1, .cycle_count = 12};
+  opcodes[0xC2] = {
+      .mnemonic = "JP NZ, a16", .instruction_size = 3, .cycle_count = 12};
   opcodes[0xC3] = {
       .mnemonic = "JP a16", .instruction_size = 3, .cycle_count = 16};
   opcodes[0xC4] = {
@@ -196,6 +226,8 @@ constexpr auto opcode_table = []() {
       .mnemonic = "PUSH DE", .instruction_size = 1, .cycle_count = 16};
   opcodes[0xD6] = {
       .mnemonic = "SUB A, n8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0xD8] = {
+      .mnemonic = "RET C", .instruction_size = 1, .cycle_count = 8};
   opcodes[0xE0] = {
       .mnemonic = "LDH (a8), A", .instruction_size = 2, .cycle_count = 12};
   opcodes[0xE1] = {
@@ -204,6 +236,8 @@ constexpr auto opcode_table = []() {
       .mnemonic = "PUSH HL", .instruction_size = 1, .cycle_count = 16};
   opcodes[0xE6] = {
       .mnemonic = "AND d8", .instruction_size = 2, .cycle_count = 8};
+  opcodes[0xE9] = {
+      .mnemonic = "JP HL", .instruction_size = 1, .cycle_count = 4};
   opcodes[0xEA] = {
       .mnemonic = "LD (a16), A", .instruction_size = 3, .cycle_count = 16};
   opcodes[0xEE] = {
@@ -238,6 +272,8 @@ constexpr auto cb_opcode_table = []() {
       .mnemonic = "RR D", .instruction_size = 2, .cycle_count = 8};
   cb_opcodes[0x1F] = {
       .mnemonic = "RR A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x37] = {
+      .mnemonic = "SWAP A", .instruction_size = 2, .cycle_count = 8};
   cb_opcodes[0x38] = {
       .mnemonic = "SRL B", .instruction_size = 2, .cycle_count = 8};
   // End fill
