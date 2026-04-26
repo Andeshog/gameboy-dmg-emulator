@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <stacktrace>
 
 #include "definitions.hpp"
 #include "instructions.hpp"
@@ -55,6 +56,17 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
 
     case 0x06: {
       state.registers.b = utils::read_memory(state, state.program_counter++);
+      break;
+    }
+
+    case 0x08: {
+      auto low = utils::read_memory(state, state.program_counter++);
+      auto high = utils::read_memory(state, state.program_counter++);
+      auto addr = utils::make_u16(high, low);
+      utils::write_memory(state, addr++,
+                          utils::extract_low(state.stack_pointer));
+      utils::write_memory(state, addr,
+                          utils::extract_high(state.stack_pointer));
       break;
     }
 
@@ -327,6 +339,11 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x33: {
+      state.stack_pointer++;
+      break;
+    }
+
     case 0x35: {
       auto hl = utils::make_u16(state.registers.h, state.registers.l);
       auto old = utils::read_memory(state, hl);
@@ -346,6 +363,16 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
         state.program_counter += offset;
         return 12;
       }
+      break;
+    }
+
+    case 0x39: {
+      utils::add_hl(state, state.stack_pointer);
+      break;
+    }
+
+    case 0x3B: {
+      state.stack_pointer--;
       break;
     }
 
@@ -1084,6 +1111,12 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
 
     case 0xF7: {
       utils::rst(state, 0x30);
+      break;
+    }
+
+    case 0xF9: {
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      state.stack_pointer = hl;
       break;
     }
 
