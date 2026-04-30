@@ -122,6 +122,11 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x16: {
+      state.registers.d = utils::read_memory(state, state.program_counter++);
+      break;
+    }
+
     case 0x18: {
       auto offset = static_cast<int8_t>(
           utils::read_memory(state, state.program_counter++));
@@ -151,6 +156,11 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       utils::set_flag(state, z_flag, state.registers.e == 0);
       utils::set_flag(state, n_flag, true);
       utils::set_flag(state, h_flag, (old & 0x0F) == 0x0);
+      break;
+    }
+
+    case 0x1E: {
+      state.registers.e = utils::read_memory(state, state.program_counter++);
       break;
     }
 
@@ -351,6 +361,13 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       utils::set_flag(state, z_flag, result == 0);
       utils::set_flag(state, n_flag, true);
       utils::set_flag(state, h_flag, (old & 0x0F) == 0x0);
+      break;
+    }
+
+    case 0x36: {
+      auto n = utils::read_memory(state, state.program_counter++);
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      utils::write_memory(state, hl, n);
       break;
     }
 
@@ -1118,6 +1135,18 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       state.stack_pointer--;
       utils::write_memory(state, state.stack_pointer--, state.registers.a);
       utils::write_memory(state, state.stack_pointer, state.registers.f);
+      break;
+    }
+
+    case 0xF6: {
+      auto n = utils::read_memory(state, state.program_counter++);
+      auto result = state.registers.a | n;
+      state.registers.a = result;
+      using namespace definitions;
+      utils::set_flag(state, z_flag, result == 0);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag, false);
+      utils::set_flag(state, c_flag, false);
       break;
     }
 
