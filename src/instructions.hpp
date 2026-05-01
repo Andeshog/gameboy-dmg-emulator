@@ -298,6 +298,8 @@ constexpr auto opcode_table = []() {
       .mnemonic = "SUB A, n8", .instruction_size = 2, .cycle_count = 8};
   opcodes[0xD8] = {
       .mnemonic = "RET C", .instruction_size = 1, .cycle_count = 8};
+  opcodes[0xDE] = {
+      .mnemonic = "SBC A, n8", .instruction_size = 2, .cycle_count = 8};
   opcodes[0xE0] = {
       .mnemonic = "LDH (a8), A", .instruction_size = 2, .cycle_count = 12};
   opcodes[0xE1] = {

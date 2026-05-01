@@ -1039,6 +1039,12 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0xDE: {
+      auto n = utils::read_memory(state, state.program_counter++);
+      utils::sbc(state, n);
+      break;
+    }
+
     case 0xE0: {
       auto low = utils::read_memory(state, state.program_counter++);
       auto addr = utils::make_u16(0xFF, low);

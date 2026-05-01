@@ -256,8 +256,23 @@ constexpr void adc(definitions::GameBoyState& state, uint8_t value) {
   set_flag(state, definitions::z_flag, (result & 0xFF) == 0);
   set_flag(state, definitions::n_flag, false);
   set_flag(state, definitions::h_flag,
-           ((state.registers.a & 0x0F) + (value & 0x0F) + carry) > 0x0F);
-  set_flag(state, definitions::c_flag, result > 0xFF);
+           half_carry_add8(state.registers.a, value, carry));
+  set_flag(state, definitions::c_flag,
+           carry_add8(state.registers.a, value, carry));
+
+  state.registers.a = static_cast<uint8_t>(result);
+}
+
+constexpr void sbc(definitions::GameBoyState& state, uint8_t value) {
+  auto carry = get_flag(state, definitions::c_flag) ? 1 : 0;
+  auto result = static_cast<uint16_t>(state.registers.a) - value - carry;
+
+  set_flag(state, definitions::z_flag, (result & 0xFF) == 0);
+  set_flag(state, definitions::n_flag, true);
+  set_flag(state, definitions::h_flag,
+           half_carry_sub8(state.registers.a, value, carry));
+  set_flag(state, definitions::c_flag,
+           carry_sub8(state.registers.a, value, carry));
 
   state.registers.a = static_cast<uint8_t>(result);
 }
