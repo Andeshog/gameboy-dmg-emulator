@@ -28,6 +28,10 @@ constexpr auto opcode_table = []() {
       .mnemonic = "LD B, n8", .instruction_size = 2, .cycle_count = 8};
   opcodes[0x08] = {
       .mnemonic = "LD (a16), SP", .instruction_size = 3, .cycle_count = 20};
+  opcodes[0x09] = {
+      .mnemonic = "ADD HL, BC", .instruction_size = 1, .cycle_count = 8};
+  opcodes[0x0B] = {
+      .mnemonic = "DEC BC", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x0C] = {
       .mnemonic = "INC C", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x0D] = {
@@ -46,8 +50,12 @@ constexpr auto opcode_table = []() {
       .mnemonic = "LD D, n8", .instruction_size = 2, .cycle_count = 8};
   opcodes[0x18] = {
       .mnemonic = "JR e8", .instruction_size = 2, .cycle_count = 12};
+  opcodes[0x19] = {
+      .mnemonic = "ADD HL, DE", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x1A] = {
       .mnemonic = "LD A, (DE)", .instruction_size = 1, .cycle_count = 8};
+  opcodes[0x1B] = {
+      .mnemonic = "DEC DE", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x1C] = {
       .mnemonic = "INC E", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x1D] = {
@@ -76,6 +84,8 @@ constexpr auto opcode_table = []() {
       .mnemonic = "ADD HL, HL", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x2A] = {
       .mnemonic = "LD A, [HL+]", .instruction_size = 1, .cycle_count = 8};
+  opcodes[0x2B] = {
+      .mnemonic = "DEC HL", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x2C] = {
       .mnemonic = "INC L", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x2D] = {

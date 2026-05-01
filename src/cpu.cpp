@@ -68,6 +68,20 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x09: {
+      auto bc = utils::make_u16(state.registers.b, state.registers.c);
+      utils::add_hl(state, bc);
+      break;
+    }
+
+    case 0x0B: {
+      auto bc = utils::make_u16(state.registers.b, state.registers.c);
+      bc--;
+      state.registers.b = utils::extract_high(bc);
+      state.registers.c = utils::extract_low(bc);
+      break;
+    }
+
     case 0x0C: {
       auto old = state.registers.c++;
       using namespace definitions;
@@ -134,9 +148,23 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x19: {
+      auto de = utils::make_u16(state.registers.d, state.registers.e);
+      utils::add_hl(state, de);
+      break;
+    }
+
     case 0x1A: {
       auto addr = utils::make_u16(state.registers.d, state.registers.e);
       state.registers.a = utils::read_memory(state, addr);
+      break;
+    }
+
+    case 0x1B: {
+      auto de = utils::make_u16(state.registers.d, state.registers.e);
+      de--;
+      state.registers.d = utils::extract_high(de);
+      state.registers.e = utils::extract_low(de);
       break;
     }
 
@@ -286,6 +314,14 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
     case 0x2A: {
       auto hl = utils::make_u16(state.registers.h, state.registers.l);
       state.registers.a = utils::read_memory(state, hl++);
+      state.registers.h = utils::extract_high(hl);
+      state.registers.l = utils::extract_low(hl);
+      break;
+    }
+
+    case 0x2B: {
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      hl--;
       state.registers.h = utils::extract_high(hl);
       state.registers.l = utils::extract_low(hl);
       break;
