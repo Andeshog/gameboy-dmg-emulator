@@ -485,6 +485,14 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x3A: {
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      state.registers.a = utils::read_memory(state, hl--);
+      state.registers.h = utils::extract_high(hl);
+      state.registers.l = utils::extract_low(hl);
+      break;
+    }
+
     case 0x3B: {
       state.stack_pointer--;
       break;
