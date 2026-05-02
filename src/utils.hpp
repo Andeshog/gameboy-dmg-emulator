@@ -167,6 +167,31 @@ constexpr auto rotate_left_circular(definitions::GameBoyState& state,
   return result;
 }
 
+constexpr auto shift_left_arithmetic(definitions::GameBoyState& state,
+                                     uint8_t value) -> uint8_t {
+  using namespace definitions;
+  auto bit7_set = value & last_bit_mask;
+  auto result = value >> 1;
+  set_flag(state, z_flag, result == 0);
+  set_flag(state, n_flag, false);
+  set_flag(state, h_flag, false);
+  set_flag(state, c_flag, bit7_set);
+  return result;
+}
+
+constexpr auto shift_right_arithmetic(definitions::GameBoyState& state,
+                                      uint8_t value) -> uint8_t {
+  using namespace definitions;
+  auto bit0_set = value & first_bit_mask;
+  auto bit7 = value & last_bit_mask;
+  auto result = (value << 1) | bit7;
+  set_flag(state, z_flag, result == 0);
+  set_flag(state, n_flag, false);
+  set_flag(state, h_flag, false);
+  set_flag(state, c_flag, bit0_set);
+  return result;
+}
+
 constexpr auto get_cartridge_type(const std::vector<uint8_t>& rom) -> uint8_t {
   assert(rom.size() > definitions::cartridge_type_addr);
   return rom[definitions::cartridge_type_addr];

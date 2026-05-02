@@ -553,6 +553,38 @@ constexpr auto cb_opcode_table = []() {
       .mnemonic = "RR (HL)", .instruction_size = 2, .cycle_count = 16};
   cb_opcodes[0x1F] = {
       .mnemonic = "RR A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x20] = {
+      .mnemonic = "SLA B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x21] = {
+      .mnemonic = "SLA C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x22] = {
+      .mnemonic = "SLA D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x23] = {
+      .mnemonic = "SLA E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x24] = {
+      .mnemonic = "SLA H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x25] = {
+      .mnemonic = "SLA L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x26] = {
+      .mnemonic = "SLA (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0x27] = {
+      .mnemonic = "SLA A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x28] = {
+      .mnemonic = "SRA B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x29] = {
+      .mnemonic = "SRA C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x2A] = {
+      .mnemonic = "SRA D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x2B] = {
+      .mnemonic = "SRA E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x2C] = {
+      .mnemonic = "SRA H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x2D] = {
+      .mnemonic = "SRA L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x2E] = {
+      .mnemonic = "SRA (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0x2F] = {
+      .mnemonic = "SRA A", .instruction_size = 2, .cycle_count = 8};
   cb_opcodes[0x37] = {
       .mnemonic = "SWAP A", .instruction_size = 2, .cycle_count = 8};
   cb_opcodes[0x38] = {

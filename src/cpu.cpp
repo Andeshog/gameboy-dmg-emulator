@@ -1873,6 +1873,90 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
           state.registers.a = utils::rotate_right(state, state.registers.a);
           break;
         }
+        case 0x20: {
+          state.registers.b =
+              utils::shift_left_arithmetic(state, state.registers.b);
+          break;
+        }
+        case 0x21: {
+          state.registers.c =
+              utils::shift_left_arithmetic(state, state.registers.c);
+          break;
+        }
+        case 0x22: {
+          state.registers.d =
+              utils::shift_left_arithmetic(state, state.registers.d);
+          break;
+        }
+        case 0x23: {
+          state.registers.e =
+              utils::shift_left_arithmetic(state, state.registers.e);
+          break;
+        }
+        case 0x24: {
+          state.registers.h =
+              utils::shift_left_arithmetic(state, state.registers.h);
+          break;
+        }
+        case 0x25: {
+          state.registers.l =
+              utils::shift_left_arithmetic(state, state.registers.l);
+          break;
+        }
+        case 0x26: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::shift_left_arithmetic(state, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0x27: {
+          state.registers.a =
+              utils::shift_left_arithmetic(state, state.registers.a);
+          break;
+        }
+        case 0x28: {
+          state.registers.b =
+              utils::shift_right_arithmetic(state, state.registers.b);
+          break;
+        }
+        case 0x29: {
+          state.registers.c =
+              utils::shift_right_arithmetic(state, state.registers.c);
+          break;
+        }
+        case 0x2A: {
+          state.registers.d =
+              utils::shift_right_arithmetic(state, state.registers.d);
+          break;
+        }
+        case 0x2B: {
+          state.registers.e =
+              utils::shift_right_arithmetic(state, state.registers.e);
+          break;
+        }
+        case 0x2C: {
+          state.registers.h =
+              utils::shift_right_arithmetic(state, state.registers.h);
+          break;
+        }
+        case 0x2D: {
+          state.registers.l =
+              utils::shift_right_arithmetic(state, state.registers.l);
+          break;
+        }
+        case 0x2E: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::shift_right_arithmetic(state, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0x2F: {
+          state.registers.a =
+              utils::shift_right_arithmetic(state, state.registers.a);
+          break;
+        }
         case 0x37: {
           state.registers.a = utils::swap(state, state.registers.a);
           break;
