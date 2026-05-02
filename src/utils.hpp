@@ -206,6 +206,10 @@ constexpr auto reset_bit(size_t bit_index, uint8_t reg) -> uint8_t {
   return reg & ~(1 << bit_index);
 }
 
+constexpr auto set_bit(size_t bit_index, uint8_t reg) -> uint8_t {
+  return reg | (1 << bit_index);
+}
+
 constexpr auto get_cartridge_type(const std::vector<uint8_t>& rom) -> uint8_t {
   assert(rom.size() > definitions::cartridge_type_addr);
   return rom[definitions::cartridge_type_addr];

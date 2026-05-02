@@ -619,6 +619,133 @@ constexpr auto cb_opcode_table = []() {
       .mnemonic = "SRL A", .instruction_size = 2, .cycle_count = 8};
   cb_opcodes[0x40] = {
       .mnemonic = "BIT 0, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x41] = {
+      .mnemonic = "BIT 0, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x42] = {
+      .mnemonic = "BIT 0, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x43] = {
+      .mnemonic = "BIT 0, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x44] = {
+      .mnemonic = "BIT 0, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x45] = {
+      .mnemonic = "BIT 0, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x46] = {
+      .mnemonic = "BIT 0, (HL)", .instruction_size = 2, .cycle_count = 12};
+  cb_opcodes[0x47] = {
+      .mnemonic = "BIT 0, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x48] = {
+      .mnemonic = "BIT 1, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x49] = {
+      .mnemonic = "BIT 1, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x4A] = {
+      .mnemonic = "BIT 1, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x4B] = {
+      .mnemonic = "BIT 1, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x4C] = {
+      .mnemonic = "BIT 1, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x4D] = {
+      .mnemonic = "BIT 1, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x4E] = {
+      .mnemonic = "BIT 1, (HL)", .instruction_size = 2, .cycle_count = 12};
+  cb_opcodes[0x4F] = {
+      .mnemonic = "BIT 1, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x50] = {
+      .mnemonic = "BIT 2, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x51] = {
+      .mnemonic = "BIT 2, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x52] = {
+      .mnemonic = "BIT 2, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x53] = {
+      .mnemonic = "BIT 2, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x54] = {
+      .mnemonic = "BIT 2, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x55] = {
+      .mnemonic = "BIT 2, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x56] = {
+      .mnemonic = "BIT 2, (HL)", .instruction_size = 2, .cycle_count = 12};
+  cb_opcodes[0x57] = {
+      .mnemonic = "BIT 2, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x58] = {
+      .mnemonic = "BIT 3, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x59] = {
+      .mnemonic = "BIT 3, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x5A] = {
+      .mnemonic = "BIT 3, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x5B] = {
+      .mnemonic = "BIT 3, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x5C] = {
+      .mnemonic = "BIT 3, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x5D] = {
+      .mnemonic = "BIT 3, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x5E] = {
+      .mnemonic = "BIT 3, (HL)", .instruction_size = 2, .cycle_count = 12};
+  cb_opcodes[0x5F] = {
+      .mnemonic = "BIT 3, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x60] = {
+      .mnemonic = "BIT 4, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x61] = {
+      .mnemonic = "BIT 4, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x62] = {
+      .mnemonic = "BIT 4, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x63] = {
+      .mnemonic = "BIT 4, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x64] = {
+      .mnemonic = "BIT 4, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x65] = {
+      .mnemonic = "BIT 4, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x66] = {
+      .mnemonic = "BIT 4, (HL)", .instruction_size = 2, .cycle_count = 12};
+  cb_opcodes[0x67] = {
+      .mnemonic = "BIT 4, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x68] = {
+      .mnemonic = "BIT 5, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x69] = {
+      .mnemonic = "BIT 5, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x6A] = {
+      .mnemonic = "BIT 5, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x6B] = {
+      .mnemonic = "BIT 5, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x6C] = {
+      .mnemonic = "BIT 5, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x6D] = {
+      .mnemonic = "BIT 5, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x6E] = {
+      .mnemonic = "BIT 5, (HL)", .instruction_size = 2, .cycle_count = 12};
+  cb_opcodes[0x6F] = {
+      .mnemonic = "BIT 5, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x70] = {
+      .mnemonic = "BIT 6, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x71] = {
+      .mnemonic = "BIT 6, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x72] = {
+      .mnemonic = "BIT 6, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x73] = {
+      .mnemonic = "BIT 6, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x74] = {
+      .mnemonic = "BIT 6, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x75] = {
+      .mnemonic = "BIT 6, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x76] = {
+      .mnemonic = "BIT 6, (HL)", .instruction_size = 2, .cycle_count = 12};
+  cb_opcodes[0x77] = {
+      .mnemonic = "BIT 6, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x78] = {
+      .mnemonic = "BIT 7, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x79] = {
+      .mnemonic = "BIT 7, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x7A] = {
+      .mnemonic = "BIT 7, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x7B] = {
+      .mnemonic = "BIT 7, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x7C] = {
+      .mnemonic = "BIT 7, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x7D] = {
+      .mnemonic = "BIT 7, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x7E] = {
+      .mnemonic = "BIT 7, (HL)", .instruction_size = 2, .cycle_count = 12};
+  cb_opcodes[0x7F] = {
+      .mnemonic = "BIT 7, A", .instruction_size = 2, .cycle_count = 8};
+
   // End fill
   return cb_opcodes;
 }();
