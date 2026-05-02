@@ -873,6 +873,134 @@ constexpr auto cb_opcode_table = []() {
       .mnemonic = "RES 7, (HL)", .instruction_size = 2, .cycle_count = 16};
   cb_opcodes[0xBF] = {
       .mnemonic = "RES 7, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xC0] = {
+      .mnemonic = "SET 0, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xC1] = {
+      .mnemonic = "SET 0, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xC2] = {
+      .mnemonic = "SET 0, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xC3] = {
+      .mnemonic = "SET 0, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xC4] = {
+      .mnemonic = "SET 0, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xC5] = {
+      .mnemonic = "SET 0, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xC6] = {
+      .mnemonic = "SET 0, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xC7] = {
+      .mnemonic = "SET 0, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xC8] = {
+      .mnemonic = "SET 1, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xC9] = {
+      .mnemonic = "SET 1, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xCA] = {
+      .mnemonic = "SET 1, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xCB] = {
+      .mnemonic = "SET 1, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xCC] = {
+      .mnemonic = "SET 1, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xCD] = {
+      .mnemonic = "SET 1, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xCE] = {
+      .mnemonic = "SET 1, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xCF] = {
+      .mnemonic = "SET 1, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xD0] = {
+      .mnemonic = "SET 2, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xD1] = {
+      .mnemonic = "SET 2, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xD2] = {
+      .mnemonic = "SET 2, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xD3] = {
+      .mnemonic = "SET 2, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xD4] = {
+      .mnemonic = "SET 2, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xD5] = {
+      .mnemonic = "SET 2, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xD6] = {
+      .mnemonic = "SET 2, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xD7] = {
+      .mnemonic = "SET 2, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xD8] = {
+      .mnemonic = "SET 3, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xD9] = {
+      .mnemonic = "SET 3, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xDA] = {
+      .mnemonic = "SET 3, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xDB] = {
+      .mnemonic = "SET 3, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xDC] = {
+      .mnemonic = "SET 3, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xDD] = {
+      .mnemonic = "SET 3, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xDE] = {
+      .mnemonic = "SET 3, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xDF] = {
+      .mnemonic = "SET 3, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xE0] = {
+      .mnemonic = "SET 4, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xE1] = {
+      .mnemonic = "SET 4, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xE2] = {
+      .mnemonic = "SET 4, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xE3] = {
+      .mnemonic = "SET 4, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xE4] = {
+      .mnemonic = "SET 4, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xE5] = {
+      .mnemonic = "SET 4, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xE6] = {
+      .mnemonic = "SET 4, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xE7] = {
+      .mnemonic = "SET 4, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xE8] = {
+      .mnemonic = "SET 5, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xE9] = {
+      .mnemonic = "SET 5, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xEA] = {
+      .mnemonic = "SET 5, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xEB] = {
+      .mnemonic = "SET 5, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xEC] = {
+      .mnemonic = "SET 5, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xED] = {
+      .mnemonic = "SET 5, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xEE] = {
+      .mnemonic = "SET 5, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xEF] = {
+      .mnemonic = "SET 5, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xF0] = {
+      .mnemonic = "SET 6, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xF1] = {
+      .mnemonic = "SET 6, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xF2] = {
+      .mnemonic = "SET 6, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xF3] = {
+      .mnemonic = "SET 6, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xF4] = {
+      .mnemonic = "SET 6, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xF5] = {
+      .mnemonic = "SET 6, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xF6] = {
+      .mnemonic = "SET 6, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xF7] = {
+      .mnemonic = "SET 6, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xF8] = {
+      .mnemonic = "SET 7, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xF9] = {
+      .mnemonic = "SET 7, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xFA] = {
+      .mnemonic = "SET 7, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xFB] = {
+      .mnemonic = "SET 7, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xFC] = {
+      .mnemonic = "SET 7, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xFD] = {
+      .mnemonic = "SET 7, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xFE] = {
+      .mnemonic = "SET 7, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xFF] = {
+      .mnemonic = "SET 7, A", .instruction_size = 2, .cycle_count = 8};
 
   // End fill
   return cb_opcodes;
