@@ -2034,6 +2034,279 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
               utils::shift_right_local(state, state.registers.a);
           break;
         }
+        case 0x40: {
+          utils::test_bit(state, 0, state.registers.b);
+          break;
+        }
+        case 0x41: {
+          utils::test_bit(state, 0, state.registers.c);
+          break;
+        }
+        case 0x42: {
+          utils::test_bit(state, 0, state.registers.d);
+          break;
+        }
+        case 0x43: {
+          utils::test_bit(state, 0, state.registers.e);
+          break;
+        }
+        case 0x44: {
+          utils::test_bit(state, 0, state.registers.h);
+          break;
+        }
+        case 0x45: {
+          utils::test_bit(state, 0, state.registers.l);
+          break;
+        }
+        case 0x46: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          utils::test_bit(state, 0, data);
+          break;
+        }
+        case 0x47: {
+          utils::test_bit(state, 0, state.registers.a);
+          break;
+        }
+        case 0x48: {
+          utils::test_bit(state, 1, state.registers.b);
+          break;
+        }
+        case 0x49: {
+          utils::test_bit(state, 1, state.registers.c);
+          break;
+        }
+        case 0x4A: {
+          utils::test_bit(state, 1, state.registers.d);
+          break;
+        }
+        case 0x4B: {
+          utils::test_bit(state, 1, state.registers.e);
+          break;
+        }
+        case 0x4C: {
+          utils::test_bit(state, 1, state.registers.h);
+          break;
+        }
+        case 0x4D: {
+          utils::test_bit(state, 1, state.registers.l);
+          break;
+        }
+        case 0x4E: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          utils::test_bit(state, 1, data);
+          break;
+        }
+        case 0x4F: {
+          utils::test_bit(state, 1, state.registers.a);
+          break;
+        }
+        case 0x50: {
+          utils::test_bit(state, 2, state.registers.b);
+          break;
+        }
+        case 0x51: {
+          utils::test_bit(state, 2, state.registers.c);
+          break;
+        }
+        case 0x52: {
+          utils::test_bit(state, 2, state.registers.d);
+          break;
+        }
+        case 0x53: {
+          utils::test_bit(state, 2, state.registers.e);
+          break;
+        }
+        case 0x54: {
+          utils::test_bit(state, 2, state.registers.h);
+          break;
+        }
+        case 0x55: {
+          utils::test_bit(state, 2, state.registers.l);
+          break;
+        }
+        case 0x56: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          utils::test_bit(state, 2, data);
+          break;
+        }
+        case 0x57: {
+          utils::test_bit(state, 2, state.registers.a);
+          break;
+        }
+        case 0x58: {
+          utils::test_bit(state, 3, state.registers.b);
+          break;
+        }
+        case 0x59: {
+          utils::test_bit(state, 3, state.registers.c);
+          break;
+        }
+        case 0x5A: {
+          utils::test_bit(state, 3, state.registers.d);
+          break;
+        }
+        case 0x5B: {
+          utils::test_bit(state, 3, state.registers.e);
+          break;
+        }
+        case 0x5C: {
+          utils::test_bit(state, 3, state.registers.h);
+          break;
+        }
+        case 0x5D: {
+          utils::test_bit(state, 3, state.registers.l);
+          break;
+        }
+        case 0x5E: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          utils::test_bit(state, 3, data);
+          break;
+        }
+        case 0x5F: {
+          utils::test_bit(state, 3, state.registers.a);
+          break;
+        }
+        case 0x60: {
+          utils::test_bit(state, 4, state.registers.b);
+          break;
+        }
+        case 0x61: {
+          utils::test_bit(state, 4, state.registers.c);
+          break;
+        }
+        case 0x62: {
+          utils::test_bit(state, 4, state.registers.d);
+          break;
+        }
+        case 0x63: {
+          utils::test_bit(state, 4, state.registers.e);
+          break;
+        }
+        case 0x64: {
+          utils::test_bit(state, 4, state.registers.h);
+          break;
+        }
+        case 0x65: {
+          utils::test_bit(state, 4, state.registers.l);
+          break;
+        }
+        case 0x66: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          utils::test_bit(state, 4, data);
+          break;
+        }
+        case 0x67: {
+          utils::test_bit(state, 4, state.registers.a);
+          break;
+        }
+        case 0x68: {
+          utils::test_bit(state, 5, state.registers.b);
+          break;
+        }
+        case 0x69: {
+          utils::test_bit(state, 5, state.registers.c);
+          break;
+        }
+        case 0x6A: {
+          utils::test_bit(state, 5, state.registers.d);
+          break;
+        }
+        case 0x6B: {
+          utils::test_bit(state, 5, state.registers.e);
+          break;
+        }
+        case 0x6C: {
+          utils::test_bit(state, 5, state.registers.h);
+          break;
+        }
+        case 0x6D: {
+          utils::test_bit(state, 5, state.registers.l);
+          break;
+        }
+        case 0x6E: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          utils::test_bit(state, 5, data);
+          break;
+        }
+        case 0x6F: {
+          utils::test_bit(state, 5, state.registers.a);
+          break;
+        }
+        case 0x70: {
+          utils::test_bit(state, 6, state.registers.b);
+          break;
+        }
+        case 0x71: {
+          utils::test_bit(state, 6, state.registers.c);
+          break;
+        }
+        case 0x72: {
+          utils::test_bit(state, 6, state.registers.d);
+          break;
+        }
+        case 0x73: {
+          utils::test_bit(state, 6, state.registers.e);
+          break;
+        }
+        case 0x74: {
+          utils::test_bit(state, 6, state.registers.h);
+          break;
+        }
+        case 0x75: {
+          utils::test_bit(state, 6, state.registers.l);
+          break;
+        }
+        case 0x76: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          utils::test_bit(state, 6, data);
+          break;
+        }
+        case 0x77: {
+          utils::test_bit(state, 6, state.registers.a);
+          break;
+        }
+        case 0x78: {
+          utils::test_bit(state, 7, state.registers.b);
+          break;
+        }
+        case 0x79: {
+          utils::test_bit(state, 7, state.registers.c);
+          break;
+        }
+        case 0x7A: {
+          utils::test_bit(state, 7, state.registers.d);
+          break;
+        }
+        case 0x7B: {
+          utils::test_bit(state, 7, state.registers.e);
+          break;
+        }
+        case 0x7C: {
+          utils::test_bit(state, 7, state.registers.h);
+          break;
+        }
+        case 0x7D: {
+          utils::test_bit(state, 7, state.registers.l);
+          break;
+        }
+        case 0x7E: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          utils::test_bit(state, 7, data);
+          break;
+        }
+        case 0x7F: {
+          utils::test_bit(state, 7, state.registers.a);
+          break;
+        }
+
         default:
           SPDLOG_ERROR("Unknown CB opcode: 0x{:02X}", cb_opcode);
           return std::nullopt;

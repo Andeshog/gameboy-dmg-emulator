@@ -192,6 +192,16 @@ constexpr auto shift_right_arithmetic(definitions::GameBoyState& state,
   return result;
 }
 
+constexpr auto test_bit(definitions::GameBoyState& state, size_t bit_index,
+                        uint8_t reg) {
+  using namespace definitions;
+  // shift so target bit is the first bit
+  bool is_bit_set = (reg >> bit_index) & first_bit_mask;
+  set_flag(state, z_flag, is_bit_set == false);
+  set_flag(state, n_flag, false);
+  set_flag(state, h_flag, true);
+}
+
 constexpr auto get_cartridge_type(const std::vector<uint8_t>& rom) -> uint8_t {
   assert(rom.size() > definitions::cartridge_type_addr);
   return rom[definitions::cartridge_type_addr];

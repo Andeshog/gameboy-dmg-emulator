@@ -603,6 +603,22 @@ constexpr auto cb_opcode_table = []() {
       .mnemonic = "SWAP A", .instruction_size = 2, .cycle_count = 8};
   cb_opcodes[0x38] = {
       .mnemonic = "SRL B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x39] = {
+      .mnemonic = "SRL C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x3A] = {
+      .mnemonic = "SRL D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x3B] = {
+      .mnemonic = "SRL E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x3C] = {
+      .mnemonic = "SRL H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x3D] = {
+      .mnemonic = "SRL L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x3E] = {
+      .mnemonic = "SRL (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0x3F] = {
+      .mnemonic = "SRL A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x40] = {
+      .mnemonic = "BIT 0, B", .instruction_size = 2, .cycle_count = 8};
   // End fill
   return cb_opcodes;
 }();
