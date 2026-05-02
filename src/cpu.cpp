@@ -2306,6 +2306,286 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
           utils::test_bit(state, 7, state.registers.a);
           break;
         }
+        case 0x80: {
+          state.registers.b = utils::reset_bit(0, state.registers.b);
+          break;
+        }
+        case 0x81: {
+          state.registers.c = utils::reset_bit(0, state.registers.c);
+          break;
+        }
+        case 0x82: {
+          state.registers.d = utils::reset_bit(0, state.registers.d);
+          break;
+        }
+        case 0x83: {
+          state.registers.e = utils::reset_bit(0, state.registers.e);
+          break;
+        }
+        case 0x84: {
+          state.registers.h = utils::reset_bit(0, state.registers.h);
+          break;
+        }
+        case 0x85: {
+          state.registers.l = utils::reset_bit(0, state.registers.l);
+          break;
+        }
+        case 0x86: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::reset_bit(0, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0x87: {
+          state.registers.a = utils::reset_bit(0, state.registers.a);
+          break;
+        }
+        case 0x88: {
+          state.registers.b = utils::reset_bit(1, state.registers.b);
+          break;
+        }
+        case 0x89: {
+          state.registers.c = utils::reset_bit(1, state.registers.c);
+          break;
+        }
+        case 0x8A: {
+          state.registers.d = utils::reset_bit(1, state.registers.d);
+          break;
+        }
+        case 0x8B: {
+          state.registers.e = utils::reset_bit(1, state.registers.e);
+          break;
+        }
+        case 0x8C: {
+          state.registers.h = utils::reset_bit(1, state.registers.h);
+          break;
+        }
+        case 0x8D: {
+          state.registers.l = utils::reset_bit(1, state.registers.l);
+          break;
+        }
+        case 0x8E: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::reset_bit(1, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0x8F: {
+          state.registers.a = utils::reset_bit(1, state.registers.a);
+          break;
+        }
+        case 0x90: {
+          state.registers.b = utils::reset_bit(2, state.registers.b);
+          break;
+        }
+        case 0x91: {
+          state.registers.c = utils::reset_bit(2, state.registers.c);
+          break;
+        }
+        case 0x92: {
+          state.registers.d = utils::reset_bit(2, state.registers.d);
+          break;
+        }
+        case 0x93: {
+          state.registers.e = utils::reset_bit(2, state.registers.e);
+          break;
+        }
+        case 0x94: {
+          state.registers.h = utils::reset_bit(2, state.registers.h);
+          break;
+        }
+        case 0x95: {
+          state.registers.l = utils::reset_bit(2, state.registers.l);
+          break;
+        }
+        case 0x96: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::reset_bit(2, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0x97: {
+          state.registers.a = utils::reset_bit(2, state.registers.a);
+          break;
+        }
+        case 0x98: {
+          state.registers.b = utils::reset_bit(3, state.registers.b);
+          break;
+        }
+        case 0x99: {
+          state.registers.c = utils::reset_bit(3, state.registers.c);
+          break;
+        }
+        case 0x9A: {
+          state.registers.d = utils::reset_bit(3, state.registers.d);
+          break;
+        }
+        case 0x9B: {
+          state.registers.e = utils::reset_bit(3, state.registers.e);
+          break;
+        }
+        case 0x9C: {
+          state.registers.h = utils::reset_bit(3, state.registers.h);
+          break;
+        }
+        case 0x9D: {
+          state.registers.l = utils::reset_bit(3, state.registers.l);
+          break;
+        }
+        case 0x9E: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::reset_bit(3, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0x9F: {
+          state.registers.a = utils::reset_bit(3, state.registers.a);
+          break;
+        }
+        case 0xA0: {
+          state.registers.b = utils::reset_bit(4, state.registers.b);
+          break;
+        }
+        case 0xA1: {
+          state.registers.c = utils::reset_bit(4, state.registers.c);
+          break;
+        }
+        case 0xA2: {
+          state.registers.d = utils::reset_bit(4, state.registers.d);
+          break;
+        }
+        case 0xA3: {
+          state.registers.e = utils::reset_bit(4, state.registers.e);
+          break;
+        }
+        case 0xA4: {
+          state.registers.h = utils::reset_bit(4, state.registers.h);
+          break;
+        }
+        case 0xA5: {
+          state.registers.l = utils::reset_bit(4, state.registers.l);
+          break;
+        }
+        case 0xA6: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::reset_bit(4, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0xA7: {
+          state.registers.a = utils::reset_bit(4, state.registers.a);
+          break;
+        }
+        case 0xA8: {
+          state.registers.b = utils::reset_bit(5, state.registers.b);
+          break;
+        }
+        case 0xA9: {
+          state.registers.c = utils::reset_bit(5, state.registers.c);
+          break;
+        }
+        case 0xAA: {
+          state.registers.d = utils::reset_bit(5, state.registers.d);
+          break;
+        }
+        case 0xAB: {
+          state.registers.e = utils::reset_bit(5, state.registers.e);
+          break;
+        }
+        case 0xAC: {
+          state.registers.h = utils::reset_bit(5, state.registers.h);
+          break;
+        }
+        case 0xAD: {
+          state.registers.l = utils::reset_bit(5, state.registers.l);
+          break;
+        }
+        case 0xAE: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::reset_bit(5, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0xAF: {
+          state.registers.a = utils::reset_bit(5, state.registers.a);
+          break;
+        }
+        case 0xB0: {
+          state.registers.b = utils::reset_bit(6, state.registers.b);
+          break;
+        }
+        case 0xB1: {
+          state.registers.c = utils::reset_bit(6, state.registers.c);
+          break;
+        }
+        case 0xB2: {
+          state.registers.d = utils::reset_bit(6, state.registers.d);
+          break;
+        }
+        case 0xB3: {
+          state.registers.e = utils::reset_bit(6, state.registers.e);
+          break;
+        }
+        case 0xB4: {
+          state.registers.h = utils::reset_bit(6, state.registers.h);
+          break;
+        }
+        case 0xB5: {
+          state.registers.l = utils::reset_bit(6, state.registers.l);
+          break;
+        }
+        case 0xB6: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::reset_bit(6, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0xB7: {
+          state.registers.a = utils::reset_bit(6, state.registers.a);
+          break;
+        }
+        case 0xB8: {
+          state.registers.b = utils::reset_bit(7, state.registers.b);
+          break;
+        }
+        case 0xB9: {
+          state.registers.c = utils::reset_bit(7, state.registers.c);
+          break;
+        }
+        case 0xBA: {
+          state.registers.d = utils::reset_bit(7, state.registers.d);
+          break;
+        }
+        case 0xBB: {
+          state.registers.e = utils::reset_bit(7, state.registers.e);
+          break;
+        }
+        case 0xBC: {
+          state.registers.h = utils::reset_bit(7, state.registers.h);
+          break;
+        }
+        case 0xBD: {
+          state.registers.l = utils::reset_bit(7, state.registers.l);
+          break;
+        }
+        case 0xBE: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::reset_bit(7, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0xBF: {
+          state.registers.a = utils::reset_bit(7, state.registers.a);
+          break;
+        }
 
         default:
           SPDLOG_ERROR("Unknown CB opcode: 0x{:02X}", cb_opcode);
