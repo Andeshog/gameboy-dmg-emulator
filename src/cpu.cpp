@@ -28,7 +28,7 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
 
     case 0x02: {
       auto bc = utils::make_u16(state.registers.b, state.registers.c);
-      state.registers.a = utils::read_memory(state, bc);
+      utils::write_memory(state, bc, state.registers.a);
       break;
     }
 
@@ -92,7 +92,7 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
 
     case 0x0A: {
       auto bc = utils::make_u16(state.registers.b, state.registers.c);
-      utils::write_memory(state, bc, state.registers.a);
+      state.registers.a = utils::read_memory(state, bc);
       break;
     }
 
@@ -442,12 +442,21 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
     }
 
     case 0x34: {
+      auto hl = utils::make_u16(state.registers.h, state.registers.l);
+      auto old = utils::read_memory(state, hl);
+      auto result = static_cast<uint8_t>(old + 1);
+      utils::write_memory(state, hl, result);
+      using namespace definitions;
+      utils::set_flag(state, z_flag, result == 0);
+      utils::set_flag(state, n_flag, false);
+      utils::set_flag(state, h_flag, (old & 0x0F) == 0x0F);
+      break;
     }
 
     case 0x35: {
       auto hl = utils::make_u16(state.registers.h, state.registers.l);
       auto old = utils::read_memory(state, hl);
-      auto result = old - 1;
+      auto result = static_cast<uint8_t>(old - 1);
       utils::write_memory(state, hl, result);
       using namespace definitions;
       utils::set_flag(state, z_flag, result == 0);
