@@ -1239,6 +1239,12 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0xE2: {
+      auto addr = utils::make_u16(0xFF, state.registers.c);
+      utils::write_memory(state, addr, state.registers.a);
+      break;
+    }
+
     case 0xE5: {
       state.stack_pointer--;
       utils::write_memory(state, state.stack_pointer--, state.registers.h);
@@ -1330,6 +1336,12 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       auto high = utils::read_memory(state, state.stack_pointer++);
       state.registers.a = high;
       state.registers.f = low & 0xF0;
+      break;
+    }
+
+    case 0xF2: {
+      auto addr = utils::make_u16(0xFF, state.registers.c);
+      state.registers.a = utils::read_memory(state, addr);
       break;
     }
 
