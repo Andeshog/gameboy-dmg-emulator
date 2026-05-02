@@ -26,6 +26,12 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x02: {
+      auto bc = utils::make_u16(state.registers.b, state.registers.c);
+      state.registers.a = utils::read_memory(state, bc);
+      break;
+    }
+
     case 0x03: {
       auto bc = utils::make_u16(state.registers.b, state.registers.c);
       bc++;
@@ -81,6 +87,12 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
     case 0x09: {
       auto bc = utils::make_u16(state.registers.b, state.registers.c);
       utils::add_hl(state, bc);
+      break;
+    }
+
+    case 0x0A: {
+      auto bc = utils::make_u16(state.registers.b, state.registers.c);
+      utils::write_memory(state, bc, state.registers.a);
       break;
     }
 
@@ -427,6 +439,9 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
     case 0x33: {
       state.stack_pointer++;
       break;
+    }
+
+    case 0x34: {
     }
 
     case 0x35: {
