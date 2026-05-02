@@ -1,8 +1,8 @@
 #ifndef GB_DMG_EMULATOR_UTILS_HPP
 #define GB_DMG_EMULATOR_UTILS_HPP
 
+#include <fmt/base.h>
 #include <spdlog/spdlog.h>
-#include <sys/types.h>
 
 #include <algorithm>
 #include <array>
@@ -11,7 +11,6 @@
 #include <cstdint>
 #include <expected>
 #include <filesystem>
-#include <set>
 #include <string>
 #include <vector>
 
@@ -34,7 +33,7 @@ std::vector<uint8_t> render_nintendo_logo(
     const std::array<uint8_t, definitions::nintendo_logo_size>& data);
 
 template <typename Container>
-void dump_hex(const Container& data, const DataRange& range) {
+auto dump_hex(const Container& data, const DataRange& range) {
   assert(range.end < data.size());
   SPDLOG_INFO("Dumping hex data in range [0x{:04X} - 0x{:04X}]:", range.start,
               range.end);
@@ -44,7 +43,7 @@ void dump_hex(const Container& data, const DataRange& range) {
 }
 
 template <typename Container>
-void dump_hex(const Container& data) {
+auto dump_hex(const Container& data) {
   SPDLOG_INFO("Dumping all hex data");
   std::ranges::for_each(data, [](auto byte) { SPDLOG_INFO("0x{:02X}", byte); });
 }
@@ -52,7 +51,7 @@ void dump_hex(const Container& data) {
 void disassemble(const std::vector<uint8_t>& data, const DataRange& range);
 std::expected<std::vector<uint8_t>, std::string> load_rom_from_file(
     const std::filesystem::path& filepath);
-constexpr uint8_t extract_high_nibble(uint8_t byte) {
+constexpr auto extract_high_nibble(uint8_t byte) -> uint8_t {
   // CLANG-FORMAT-OFF
   // example byte: 0xCE = 1100 1110
   // 1. shift right by 4:
@@ -67,7 +66,7 @@ constexpr uint8_t extract_high_nibble(uint8_t byte) {
   return masked_byte;
 }
 
-constexpr uint8_t extract_low_nibble(uint8_t byte) {
+constexpr auto extract_low_nibble(uint8_t byte) -> uint8_t {
   // CLANG-FORMAT-OFF
   // example byte: 0xCE = 1100 1110
   // 1. mask the first four bits with 0xF = 0000 1111
@@ -79,10 +78,12 @@ constexpr uint8_t extract_low_nibble(uint8_t byte) {
   return masked_byte;
 }
 
-constexpr uint8_t extract_high(uint16_t bytes) { return (bytes >> 8) & 0xFF; }
-constexpr uint8_t extract_low(uint16_t bytes) { return bytes & 0xFF; }
+constexpr auto extract_high(uint16_t bytes) -> uint8_t {
+  return (bytes >> 8) & 0xFF;
+}
+constexpr auto extract_low(uint16_t bytes) -> uint8_t { return bytes & 0xFF; }
 
-constexpr std::array<bool, 8> extract_bits(uint8_t byte) {
+constexpr auto extract_bits(uint8_t byte) -> std::array<bool, 8> {
   std::array<bool, 8> bits{};
   for (auto i = 0; i < 8; ++i) {
     bits[i] = (byte >> (7 - i)) & 1;
@@ -90,7 +91,7 @@ constexpr std::array<bool, 8> extract_bits(uint8_t byte) {
   return bits;
 }
 
-constexpr void set_flag(definitions::GameBoyState& state, uint8_t flag,
+constexpr auto set_flag(definitions::GameBoyState& state, uint8_t flag,
                         bool condition_true) {
   if (condition_true) {
     state.registers.f |= flag;
@@ -100,12 +101,13 @@ constexpr void set_flag(definitions::GameBoyState& state, uint8_t flag,
   }
 }
 
-constexpr uint8_t get_flag(definitions::GameBoyState& state, uint8_t flag) {
+constexpr auto get_flag(definitions::GameBoyState& state, uint8_t flag)
+    -> uint8_t {
   return (state.registers.f & flag) != 0;
 }
 
-constexpr uint8_t shift_right_local(definitions::GameBoyState& state,
-                                    uint8_t value) {
+constexpr auto shift_right_local(definitions::GameBoyState& state,
+                                 uint8_t value) -> uint8_t {
   using namespace definitions;
   set_flag(state, c_flag, value & first_bit_mask);
   auto result = value >> 1;
@@ -115,8 +117,8 @@ constexpr uint8_t shift_right_local(definitions::GameBoyState& state,
   return result;
 }
 
-constexpr uint8_t rotate_right(definitions::GameBoyState& state,
-                               uint8_t value) {
+constexpr auto rotate_right(definitions::GameBoyState& state, uint8_t value)
+    -> uint8_t {
   using namespace definitions;
   auto old_carry_flag = get_flag(state, c_flag);
   set_flag(state, c_flag, value & first_bit_mask);
@@ -128,40 +130,80 @@ constexpr uint8_t rotate_right(definitions::GameBoyState& state,
   return result;
 }
 
-constexpr uint8_t get_cartridge_type(const std::vector<uint8_t>& rom) {
+constexpr auto rotate_right_circular(definitions::GameBoyState& state,
+                                     uint8_t value) -> uint8_t {
+  using namespace definitions;
+  auto bit0_set = value & first_bit_mask;
+  auto result = (value << 1) | (bit0_set >> 7);
+  set_flag(state, z_flag, result == 0);
+  set_flag(state, n_flag, false);
+  set_flag(state, h_flag, false);
+  set_flag(state, c_flag, bit0_set);
+  return result;
+}
+
+constexpr auto rotate_left(definitions::GameBoyState& state, uint8_t value)
+    -> uint8_t {
+  using namespace definitions;
+  auto old_carry_value = get_flag(state, c_flag);
+  auto bit7_set = value & last_bit_mask;
+  auto result = (value >> 1) | old_carry_value;
+  set_flag(state, z_flag, result == 0);
+  set_flag(state, n_flag, false);
+  set_flag(state, h_flag, false);
+  set_flag(state, c_flag, bit7_set);
+  return result;
+}
+
+constexpr auto rotate_left_circular(definitions::GameBoyState& state,
+                                    uint8_t value) -> uint8_t {
+  using namespace definitions;
+  auto bit7_set = value & last_bit_mask;
+  auto result = (value >> 1) | bit7_set;
+  set_flag(state, z_flag, result == 0);
+  set_flag(state, n_flag, false);
+  set_flag(state, h_flag, false);
+  set_flag(state, c_flag, bit7_set);
+  return result;
+}
+
+constexpr auto get_cartridge_type(const std::vector<uint8_t>& rom) -> uint8_t {
   assert(rom.size() > definitions::cartridge_type_addr);
   return rom[definitions::cartridge_type_addr];
 }
 
-constexpr uint16_t make_u16(uint8_t high, uint8_t low) {
+constexpr auto make_u16(uint8_t high, uint8_t low) -> uint16_t {
   return (high << 8) | low;
 }
 
-constexpr bool half_carry_add8(uint8_t a, uint8_t b, uint8_t carry = 0) {
+constexpr auto half_carry_add8(uint8_t a, uint8_t b, uint8_t carry = 0)
+    -> bool {
   return ((a & 0x0F) + (b & 0x0F) + carry) > 0x0F;
 }
 
-constexpr bool carry_add8(uint8_t a, uint8_t b, uint8_t carry = 0) {
+constexpr auto carry_add8(uint8_t a, uint8_t b, uint8_t carry = 0) -> bool {
   return static_cast<uint16_t>(a) + b + carry > 0xFF;
 }
 
-constexpr bool half_carry_sub8(uint8_t a, uint8_t b, uint8_t carry = 0) {
+constexpr auto half_carry_sub8(uint8_t a, uint8_t b, uint8_t carry = 0)
+    -> bool {
   return (a & 0x0F) < ((b & 0x0F) + carry);
 }
 
-constexpr bool carry_sub8(uint8_t a, uint8_t b, uint8_t carry = 0) {
+constexpr auto carry_sub8(uint8_t a, uint8_t b, uint8_t carry = 0) -> bool {
   return a < (static_cast<uint16_t>(b) + carry);
 }
 
-constexpr bool half_carry_add16(uint16_t a, uint16_t b) {
+constexpr auto half_carry_add16(uint16_t a, uint16_t b) -> bool {
   return ((a & 0x0FFF) + (b & 0x0FFF)) > 0x0FFF;
 }
 
-constexpr bool carry_add16(uint16_t a, uint16_t b) {
+constexpr auto carry_add16(uint16_t a, uint16_t b) -> bool {
   return static_cast<uint32_t>(a) + b > 0xFFFF;
 }
 
-constexpr uint8_t read_memory(definitions::GameBoyState& state, uint16_t addr) {
+constexpr auto read_memory(definitions::GameBoyState& state, uint16_t addr)
+    -> uint8_t {
   // https://gbdev.io/pandocs/Memory_Map.html#memory-map
   using namespace gbdmg::definitions;
   if (addr <= rom_bank_end) {
@@ -199,7 +241,7 @@ constexpr uint8_t read_memory(definitions::GameBoyState& state, uint16_t addr) {
   return 0xFF;
 }
 
-constexpr void write_memory(definitions::GameBoyState& state, uint16_t addr,
+constexpr auto write_memory(definitions::GameBoyState& state, uint16_t addr,
                             uint8_t value) {
   // https://gbdev.io/pandocs/Memory_Map.html#memory-map
   using namespace gbdmg::definitions;
@@ -240,7 +282,7 @@ constexpr void write_memory(definitions::GameBoyState& state, uint16_t addr,
   }
 }
 
-constexpr void rst(definitions::GameBoyState& state, uint8_t n) {
+constexpr auto rst(definitions::GameBoyState& state, uint8_t n) {
   state.stack_pointer--;
   utils::write_memory(state, state.stack_pointer--,
                       utils::extract_high(state.program_counter));
@@ -249,7 +291,7 @@ constexpr void rst(definitions::GameBoyState& state, uint8_t n) {
   state.program_counter = utils::make_u16(0x00, n);
 }
 
-constexpr void adc(definitions::GameBoyState& state, uint8_t value) {
+constexpr auto adc(definitions::GameBoyState& state, uint8_t value) {
   auto carry = get_flag(state, definitions::c_flag) ? 1 : 0;
   auto result = static_cast<uint16_t>(state.registers.a) + value + carry;
 
@@ -263,7 +305,7 @@ constexpr void adc(definitions::GameBoyState& state, uint8_t value) {
   state.registers.a = static_cast<uint8_t>(result);
 }
 
-constexpr void sbc(definitions::GameBoyState& state, uint8_t value) {
+constexpr auto sbc(definitions::GameBoyState& state, uint8_t value) {
   auto carry = get_flag(state, definitions::c_flag) ? 1 : 0;
   auto result = static_cast<uint16_t>(state.registers.a) - value - carry;
 
@@ -277,7 +319,47 @@ constexpr void sbc(definitions::GameBoyState& state, uint8_t value) {
   state.registers.a = static_cast<uint8_t>(result);
 }
 
-constexpr void add_hl(definitions::GameBoyState& state, uint16_t value) {
+constexpr auto or_a(definitions::GameBoyState& state, uint8_t value) {
+  auto result = state.registers.a | value;
+  state.registers.a = result;
+  using namespace definitions;
+  utils::set_flag(state, z_flag, result == 0);
+  utils::set_flag(state, n_flag, false);
+  utils::set_flag(state, h_flag, false);
+  utils::set_flag(state, c_flag, false);
+}
+
+constexpr auto and_a(definitions::GameBoyState& state, uint8_t value) {
+  auto result = state.registers.a & value;
+  state.registers.a = result;
+  using namespace definitions;
+  utils::set_flag(state, z_flag, result == 0);
+  utils::set_flag(state, n_flag, false);
+  utils::set_flag(state, h_flag, true);
+  utils::set_flag(state, c_flag, false);
+}
+
+constexpr auto add_a(definitions::GameBoyState& state, uint8_t value) {
+  auto result = state.registers.a + value;
+  state.registers.a = result;
+  using namespace definitions;
+  utils::set_flag(state, z_flag, result == 0);
+  utils::set_flag(state, n_flag, false);
+  utils::set_flag(state, h_flag, half_carry_add8(state.registers.a, value));
+  utils::set_flag(state, c_flag, carry_add8(state.registers.a, value));
+}
+
+constexpr auto sub_a(definitions::GameBoyState& state, uint8_t value) {
+  auto result = state.registers.a - value;
+  state.registers.a = result;
+  using namespace definitions;
+  utils::set_flag(state, z_flag, result == 0);
+  utils::set_flag(state, n_flag, false);
+  utils::set_flag(state, h_flag, half_carry_sub8(state.registers.a, value));
+  utils::set_flag(state, c_flag, carry_sub8(state.registers.a, value));
+}
+
+constexpr auto add_hl(definitions::GameBoyState& state, uint16_t value) {
   auto hl = utils::make_u16(state.registers.h, state.registers.l);
   auto result = static_cast<uint32_t>(hl) + value;
 
@@ -289,7 +371,7 @@ constexpr void add_hl(definitions::GameBoyState& state, uint16_t value) {
   state.registers.l = extract_low(static_cast<uint16_t>(result));
 }
 
-constexpr void cp(definitions::GameBoyState& state, uint8_t value) {
+constexpr auto cp(definitions::GameBoyState& state, uint8_t value) {
   auto a = state.registers.a;
   auto result = a - value;
   set_flag(state, definitions::z_flag, result == 0);
@@ -298,7 +380,7 @@ constexpr void cp(definitions::GameBoyState& state, uint8_t value) {
   set_flag(state, definitions::c_flag, carry_sub8(a, value));
 }
 
-constexpr uint8_t swap(definitions::GameBoyState& state, uint8_t value) {
+constexpr auto swap(definitions::GameBoyState& state, uint8_t value) {
   auto result = (extract_low_nibble(value) << 4) | extract_high_nibble(value);
   set_flag(state, definitions::z_flag, result == 0);
   set_flag(state, definitions::n_flag, false);
@@ -307,7 +389,7 @@ constexpr uint8_t swap(definitions::GameBoyState& state, uint8_t value) {
   return result;
 }
 
-constexpr void step_ppu(definitions::GameBoyState& state, uint8_t cycles) {
+constexpr auto step_ppu(definitions::GameBoyState& state, uint8_t cycles) {
   state.ppu_cycles += cycles;
   if (state.ppu_cycles >= definitions::num_dots_per_scanline) {
     state.ppu_cycles -= definitions::num_dots_per_scanline;
