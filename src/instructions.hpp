@@ -745,6 +745,134 @@ constexpr auto cb_opcode_table = []() {
       .mnemonic = "BIT 7, (HL)", .instruction_size = 2, .cycle_count = 12};
   cb_opcodes[0x7F] = {
       .mnemonic = "BIT 7, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x80] = {
+      .mnemonic = "RES 0, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x81] = {
+      .mnemonic = "RES 0, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x82] = {
+      .mnemonic = "RES 0, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x83] = {
+      .mnemonic = "RES 0, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x84] = {
+      .mnemonic = "RES 0, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x85] = {
+      .mnemonic = "RES 0, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x86] = {
+      .mnemonic = "RES 0, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0x87] = {
+      .mnemonic = "RES 0, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x88] = {
+      .mnemonic = "RES 1, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x89] = {
+      .mnemonic = "RES 1, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x8A] = {
+      .mnemonic = "RES 1, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x8B] = {
+      .mnemonic = "RES 1, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x8C] = {
+      .mnemonic = "RES 1, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x8D] = {
+      .mnemonic = "RES 1, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x8E] = {
+      .mnemonic = "RES 1, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0x8F] = {
+      .mnemonic = "RES 1, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x90] = {
+      .mnemonic = "RES 2, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x91] = {
+      .mnemonic = "RES 2, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x92] = {
+      .mnemonic = "RES 2, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x93] = {
+      .mnemonic = "RES 2, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x94] = {
+      .mnemonic = "RES 2, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x95] = {
+      .mnemonic = "RES 2, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x96] = {
+      .mnemonic = "RES 2, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0x97] = {
+      .mnemonic = "RES 2, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x98] = {
+      .mnemonic = "RES 3, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x99] = {
+      .mnemonic = "RES 3, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x9A] = {
+      .mnemonic = "RES 3, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x9B] = {
+      .mnemonic = "RES 3, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x9C] = {
+      .mnemonic = "RES 3, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x9D] = {
+      .mnemonic = "RES 3, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x9E] = {
+      .mnemonic = "RES 3, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0x9F] = {
+      .mnemonic = "RES 3, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xA0] = {
+      .mnemonic = "RES 4, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xA1] = {
+      .mnemonic = "RES 4, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xA2] = {
+      .mnemonic = "RES 4, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xA3] = {
+      .mnemonic = "RES 4, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xA4] = {
+      .mnemonic = "RES 4, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xA5] = {
+      .mnemonic = "RES 4, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xA6] = {
+      .mnemonic = "RES 4, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xA7] = {
+      .mnemonic = "RES 4, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xA8] = {
+      .mnemonic = "RES 5, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xA9] = {
+      .mnemonic = "RES 5, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xAA] = {
+      .mnemonic = "RES 5, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xAB] = {
+      .mnemonic = "RES 5, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xAC] = {
+      .mnemonic = "RES 5, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xAD] = {
+      .mnemonic = "RES 5, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xAE] = {
+      .mnemonic = "RES 5, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xAF] = {
+      .mnemonic = "RES 5, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xB0] = {
+      .mnemonic = "RES 6, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xB1] = {
+      .mnemonic = "RES 6, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xB2] = {
+      .mnemonic = "RES 6, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xB3] = {
+      .mnemonic = "RES 6, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xB4] = {
+      .mnemonic = "RES 6, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xB5] = {
+      .mnemonic = "RES 6, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xB6] = {
+      .mnemonic = "RES 6, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xB7] = {
+      .mnemonic = "RES 6, A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xB8] = {
+      .mnemonic = "RES 7, B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xB9] = {
+      .mnemonic = "RES 7, C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xBA] = {
+      .mnemonic = "RES 7, D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xBB] = {
+      .mnemonic = "RES 7, E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xBC] = {
+      .mnemonic = "RES 7, H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xBD] = {
+      .mnemonic = "RES 7, L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0xBE] = {
+      .mnemonic = "RES 7, (HL)", .instruction_size = 2, .cycle_count = 16};
+  cb_opcodes[0xBF] = {
+      .mnemonic = "RES 7, A", .instruction_size = 2, .cycle_count = 8};
 
   // End fill
   return cb_opcodes;
