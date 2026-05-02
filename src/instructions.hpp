@@ -585,6 +585,20 @@ constexpr auto cb_opcode_table = []() {
       .mnemonic = "SRA (HL)", .instruction_size = 2, .cycle_count = 16};
   cb_opcodes[0x2F] = {
       .mnemonic = "SRA A", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x30] = {
+      .mnemonic = "SWAP B", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x31] = {
+      .mnemonic = "SWAP C", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x32] = {
+      .mnemonic = "SWAP D", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x33] = {
+      .mnemonic = "SWAP E", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x34] = {
+      .mnemonic = "SWAP H", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x35] = {
+      .mnemonic = "SWAP L", .instruction_size = 2, .cycle_count = 8};
+  cb_opcodes[0x36] = {
+      .mnemonic = "SWAP (HL)", .instruction_size = 2, .cycle_count = 16};
   cb_opcodes[0x37] = {
       .mnemonic = "SWAP A", .instruction_size = 2, .cycle_count = 8};
   cb_opcodes[0x38] = {

@@ -1957,6 +1957,37 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
               utils::shift_right_arithmetic(state, state.registers.a);
           break;
         }
+        case 0x30: {
+          state.registers.b = utils::swap(state, state.registers.b);
+          break;
+        }
+        case 0x31: {
+          state.registers.c = utils::swap(state, state.registers.c);
+          break;
+        }
+        case 0x32: {
+          state.registers.d = utils::swap(state, state.registers.d);
+          break;
+        }
+        case 0x33: {
+          state.registers.e = utils::swap(state, state.registers.e);
+          break;
+        }
+        case 0x34: {
+          state.registers.h = utils::swap(state, state.registers.h);
+          break;
+        }
+        case 0x35: {
+          state.registers.l = utils::swap(state, state.registers.l);
+          break;
+        }
+        case 0x36: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::swap(state, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
         case 0x37: {
           state.registers.a = utils::swap(state, state.registers.a);
           break;
@@ -1964,6 +1995,43 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
         case 0x38: {
           state.registers.b =
               utils::shift_right_local(state, state.registers.b);
+          break;
+        }
+        case 0x39: {
+          state.registers.c =
+              utils::shift_right_local(state, state.registers.c);
+          break;
+        }
+        case 0x3A: {
+          state.registers.d =
+              utils::shift_right_local(state, state.registers.d);
+          break;
+        }
+        case 0x3B: {
+          state.registers.e =
+              utils::shift_right_local(state, state.registers.e);
+          break;
+        }
+        case 0x3C: {
+          state.registers.h =
+              utils::shift_right_local(state, state.registers.h);
+          break;
+        }
+        case 0x3D: {
+          state.registers.l =
+              utils::shift_right_local(state, state.registers.l);
+          break;
+        }
+        case 0x3E: {
+          auto hl = utils::make_u16(state.registers.h, state.registers.l);
+          auto data = utils::read_memory(state, hl);
+          auto result = utils::shift_right_local(state, data);
+          utils::write_memory(state, hl, result);
+          break;
+        }
+        case 0x3F: {
+          state.registers.a =
+              utils::shift_right_local(state, state.registers.a);
           break;
         }
         default:

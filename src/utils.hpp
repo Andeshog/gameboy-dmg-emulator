@@ -134,7 +134,7 @@ constexpr auto rotate_right_circular(definitions::GameBoyState& state,
                                      uint8_t value) -> uint8_t {
   using namespace definitions;
   auto bit0_set = value & first_bit_mask;
-  auto result = (value << 1) | (bit0_set >> 7);
+  auto result = (value >> 1) | (bit0_set << 7);
   set_flag(state, z_flag, result == 0);
   set_flag(state, n_flag, false);
   set_flag(state, h_flag, false);
@@ -147,8 +147,8 @@ constexpr auto rotate_left(definitions::GameBoyState& state, uint8_t value)
   using namespace definitions;
   auto old_carry_value = get_flag(state, c_flag);
   auto bit7_set = value & last_bit_mask;
-  auto result = (value >> 1) | old_carry_value;
-  set_flag(state, z_flag, result == 0);
+  auto result = (value << 1) | old_carry_value;
+  set_flag(state, z_flag, (result & 0xFF) == 0);
   set_flag(state, n_flag, false);
   set_flag(state, h_flag, false);
   set_flag(state, c_flag, bit7_set);
@@ -159,8 +159,8 @@ constexpr auto rotate_left_circular(definitions::GameBoyState& state,
                                     uint8_t value) -> uint8_t {
   using namespace definitions;
   auto bit7_set = value & last_bit_mask;
-  auto result = (value >> 1) | bit7_set;
-  set_flag(state, z_flag, result == 0);
+  auto result = (value << 1) | (bit7_set >> 7);
+  set_flag(state, z_flag, (result & 0xFF) == 0);
   set_flag(state, n_flag, false);
   set_flag(state, h_flag, false);
   set_flag(state, c_flag, bit7_set);
@@ -171,7 +171,7 @@ constexpr auto shift_left_arithmetic(definitions::GameBoyState& state,
                                      uint8_t value) -> uint8_t {
   using namespace definitions;
   auto bit7_set = value & last_bit_mask;
-  auto result = value >> 1;
+  auto result = static_cast<uint8_t>(value << 1);
   set_flag(state, z_flag, result == 0);
   set_flag(state, n_flag, false);
   set_flag(state, h_flag, false);
@@ -184,7 +184,7 @@ constexpr auto shift_right_arithmetic(definitions::GameBoyState& state,
   using namespace definitions;
   auto bit0_set = value & first_bit_mask;
   auto bit7 = value & last_bit_mask;
-  auto result = (value << 1) | bit7;
+  auto result = (value >> 1) | bit7;
   set_flag(state, z_flag, result == 0);
   set_flag(state, n_flag, false);
   set_flag(state, h_flag, false);
@@ -348,7 +348,7 @@ constexpr auto or_a(definitions::GameBoyState& state, uint8_t value) {
   auto result = state.registers.a | value;
   state.registers.a = result;
   using namespace definitions;
-  utils::set_flag(state, z_flag, result == 0);
+  utils::set_flag(state, z_flag, (result & 0xFF) == 0);
   utils::set_flag(state, n_flag, false);
   utils::set_flag(state, h_flag, false);
   utils::set_flag(state, c_flag, false);
@@ -358,30 +358,32 @@ constexpr auto and_a(definitions::GameBoyState& state, uint8_t value) {
   auto result = state.registers.a & value;
   state.registers.a = result;
   using namespace definitions;
-  utils::set_flag(state, z_flag, result == 0);
+  utils::set_flag(state, z_flag, (result & 0xFF) == 0);
   utils::set_flag(state, n_flag, false);
   utils::set_flag(state, h_flag, true);
   utils::set_flag(state, c_flag, false);
 }
 
 constexpr auto add_a(definitions::GameBoyState& state, uint8_t value) {
-  auto result = state.registers.a + value;
+  auto a = state.registers.a;
+  auto result = a + value;
   state.registers.a = result;
   using namespace definitions;
-  utils::set_flag(state, z_flag, result == 0);
+  utils::set_flag(state, z_flag, (result & 0xFF) == 0);
   utils::set_flag(state, n_flag, false);
-  utils::set_flag(state, h_flag, half_carry_add8(state.registers.a, value));
-  utils::set_flag(state, c_flag, carry_add8(state.registers.a, value));
+  utils::set_flag(state, h_flag, half_carry_add8(a, value));
+  utils::set_flag(state, c_flag, carry_add8(a, value));
 }
 
 constexpr auto sub_a(definitions::GameBoyState& state, uint8_t value) {
-  auto result = state.registers.a - value;
+  auto a = state.registers.a;
+  auto result = a - value;
   state.registers.a = result;
   using namespace definitions;
-  utils::set_flag(state, z_flag, result == 0);
-  utils::set_flag(state, n_flag, false);
-  utils::set_flag(state, h_flag, half_carry_sub8(state.registers.a, value));
-  utils::set_flag(state, c_flag, carry_sub8(state.registers.a, value));
+  utils::set_flag(state, z_flag, (result & 0xFF) == 0);
+  utils::set_flag(state, n_flag, true);
+  utils::set_flag(state, h_flag, half_carry_sub8(a, value));
+  utils::set_flag(state, c_flag, carry_sub8(a, value));
 }
 
 constexpr auto add_hl(definitions::GameBoyState& state, uint16_t value) {
@@ -399,15 +401,16 @@ constexpr auto add_hl(definitions::GameBoyState& state, uint16_t value) {
 constexpr auto cp(definitions::GameBoyState& state, uint8_t value) {
   auto a = state.registers.a;
   auto result = a - value;
-  set_flag(state, definitions::z_flag, result == 0);
+  set_flag(state, definitions::z_flag, (result & 0xFF) == 0);
   set_flag(state, definitions::n_flag, true);
   set_flag(state, definitions::h_flag, half_carry_sub8(a, value));
   set_flag(state, definitions::c_flag, carry_sub8(a, value));
 }
 
-constexpr auto swap(definitions::GameBoyState& state, uint8_t value) {
+constexpr auto swap(definitions::GameBoyState& state, uint8_t value)
+    -> uint8_t {
   auto result = (extract_low_nibble(value) << 4) | extract_high_nibble(value);
-  set_flag(state, definitions::z_flag, result == 0);
+  set_flag(state, definitions::z_flag, (result & 0xFF) == 0);
   set_flag(state, definitions::n_flag, false);
   set_flag(state, definitions::h_flag, false);
   set_flag(state, definitions::c_flag, false);
