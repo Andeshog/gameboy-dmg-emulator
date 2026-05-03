@@ -816,6 +816,11 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       break;
     }
 
+    case 0x76: {
+      state.halted = true;
+      break;
+    }
+
     case 0x77: {
       auto addr = utils::make_u16(state.registers.h, state.registers.l);
       utils::write_memory(state, addr, state.registers.a);
@@ -1675,6 +1680,7 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
 
     case 0xF3: {
       state.ime = false;
+      state.ime_pending = false;
       break;
     }
 
@@ -1729,6 +1735,11 @@ std::optional<uint8_t> gbdmg::cpu::cpu_cycle(definitions::GameBoyState& state) {
       auto high = utils::read_memory(state, state.program_counter++);
       auto addr = utils::make_u16(high, low);
       state.registers.a = utils::read_memory(state, addr);
+      break;
+    }
+
+    case 0xFB: {
+      state.ime_pending = true;
       break;
     }
 

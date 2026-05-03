@@ -312,6 +312,9 @@ constexpr auto write_memory(definitions::GameBoyState& state, uint16_t addr,
       fmt::print("{}", static_cast<char>(
                            state.io[0x01]));  // Print serial transer data
     }
+    if ((addr - io_start) == div_register) {
+      state.div_counter = 0x00;
+    }
     state.io[addr - io_start] = value;
     return;
   }
@@ -442,6 +445,33 @@ constexpr auto step_ppu(definitions::GameBoyState& state, uint8_t cycles) {
     state.ly++;
     if (state.ly >= definitions::num_scanlines_per_frame) {
       state.ly = 0;
+    }
+  }
+}
+
+constexpr auto step_timer(definitions::GameBoyState& state, uint8_t cycles) {
+  state.div_counter += cycles;
+  if (state.div_counter >= definitions::div_counter_size) {
+    state.div_counter -= definitions::div_counter_size;
+    state.io[definitions::div_register]++;
+  }
+
+  auto tac = state.io[definitions::tac_register];
+  if (!(tac & 0x04)) {
+    return;
+  }
+
+  constexpr auto speeds = std::array<uint16_t, 4>{1024, 16, 64, 256};
+  auto freq = speeds[tac & 0x03];
+
+  state.timer_counter += cycles;
+  while (state.timer_counter >= freq) {
+    state.timer_counter -= freq;
+    state.io[definitions::tima_register]++;
+    if (state.io[definitions::tima_register] == 0) {
+      state.io[definitions::tima_register] =
+          state.io[definitions::tma_register];
+      state.io[definitions::timer_interrupt_flag] |= definitions::div_register;
     }
   }
 }

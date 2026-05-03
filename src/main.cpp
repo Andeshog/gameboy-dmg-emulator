@@ -82,15 +82,58 @@ int main(int argc, char** argv) {
         quit = true;
       }
     }
-    auto cycle_count = gbdmg::cpu::cpu_cycle(state);
-    if (!cycle_count.has_value()) {
-      quit = true;
-      SPDLOG_INFO("Ran {} cycles.", state.cycles);
-      break;
+    if (state.ime_pending) {
+      state.ime = true;
+      state.ime_pending = false;
     }
-    auto cycles = cycle_count.value();
-    state.cycles += cycles;
-    gbdmg::utils::step_ppu(state, cycles);
+
+    auto if_reg = state.io[0x0F];
+    auto pending = state.ie & if_reg & 0x1F;
+
+    if (state.halted && pending) {
+      state.halted = false;
+    }
+
+    if (state.ime && pending) {
+      state.ime = false;
+
+      // Find the highest priority interrupt
+      for (auto i = 0; i < gbdmg::definitions::num_interrupts; ++i) {
+        if (pending & (1 << i)) {
+          state.io[0x0F] &= ~(1 << i);
+
+          state.stack_pointer--;
+          gbdmg::utils::write_memory(
+              state, state.stack_pointer--,
+              gbdmg::utils::extract_high(state.program_counter));
+          gbdmg::utils::write_memory(
+              state, state.stack_pointer,
+              gbdmg::utils::extract_low(state.program_counter));
+
+          state.program_counter =
+              gbdmg::definitions::interrupt_start +
+              (i * gbdmg::definitions::diff_between_interrupts);
+          break;
+        }
+      }
+    }
+    if (state.halted) {
+      gbdmg::utils::step_ppu(state, 4);
+      gbdmg::utils::step_timer(state, 4);
+      state.cycles += 4;
+    } else {
+      auto cycle_count = gbdmg::cpu::cpu_cycle(state);
+
+      if (!cycle_count.has_value()) {
+        quit = true;
+        SPDLOG_INFO("Ran {} cycles.", state.cycles);
+        break;
+      }
+      auto cycles = cycle_count.value();
+      state.cycles += cycles;
+      gbdmg::utils::step_ppu(state, cycles);
+      gbdmg::utils::step_timer(state, cycles);
+    }
   }
   sdl::shutdown_host(host);
   return 0;

@@ -76,6 +76,16 @@ constexpr auto oam_size = oam_end - oam_start + 1;
 constexpr auto interrupt_enable_register = 0xFFFF;
 constexpr auto serial_transfer_start = 0xFF01;
 constexpr auto serial_transfer_end = 0xFF02;
+constexpr auto num_interrupts = 5;
+constexpr auto interrupt_start = 0x0040;
+constexpr auto diff_between_interrupts = 0x08;
+
+constexpr auto div_register = 0x04;
+constexpr auto tima_register = 0x05;
+constexpr auto tma_register = 0x06;
+constexpr auto tac_register = 0x07;
+constexpr auto timer_interrupt_flag = 0x0F;
+constexpr auto div_counter_size = 256;
 // flags are the top bits of register F
 constexpr auto z_flag = 0b1000'0000;
 constexpr auto n_flag = 0b0100'0000;
@@ -135,11 +145,14 @@ struct GameBoyState {
   std::array<uint8_t, num_io_registers> io{};
   std::array<uint8_t, oam_size> oam{};
   bool ime{false};  // master interrupt enable
-  uint8_t ie{};     // interrupt enable register
+  bool ime_pending{false};
+  uint8_t ie{};  // interrupt enable register
   bool halted{false};
   uint64_t cycles{};
   uint8_t ly{};
   uint16_t ppu_cycles{};
+  uint16_t div_counter{};
+  uint16_t timer_counter{};
 };
 }  // namespace gbdmg::definitions
 

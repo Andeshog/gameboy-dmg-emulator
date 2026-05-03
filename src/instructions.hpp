@@ -242,6 +242,7 @@ constexpr auto opcode_table = []() {
       .mnemonic = "LD (HL), H", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x75] = {
       .mnemonic = "LD (HL), L", .instruction_size = 1, .cycle_count = 8};
+  opcodes[0x76] = {.mnemonic = "HALT", .instruction_size = 1, .cycle_count = 4};
   opcodes[0x77] = {
       .mnemonic = "LD (HL), A", .instruction_size = 1, .cycle_count = 8};
   opcodes[0x78] = {
