@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
   // gbdmg::utils::dump_hex(rom_vec, range);
   // gbdmg::utils::disassemble(rom_vec, range);
   auto nintendo_logo = gbdmg::utils::get_nintendo_logo(rom_vec);
-  std::vector<uint8_t> framebuffer(gbdmg::definitions::display_size, 0);
+  std::array<uint8_t, gbdmg::definitions::display_size> framebuffer{};
 
   // Center the logo
   constexpr int logo_x = (gbdmg::definitions::display_width - 48) / 2;  // 56
@@ -118,7 +118,7 @@ int main(int argc, char** argv) {
       }
     }
     if (state.halted) {
-      gbdmg::utils::step_ppu(state, 4);
+      gbdmg::utils::step_ppu(state, 4, framebuffer);
       gbdmg::utils::step_timer(state, 4);
       state.cycles += 4;
     } else {
@@ -131,8 +131,12 @@ int main(int argc, char** argv) {
       }
       auto cycles = cycle_count.value();
       state.cycles += cycles;
-      gbdmg::utils::step_ppu(state, cycles);
+      gbdmg::utils::step_ppu(state, cycles, framebuffer);
       gbdmg::utils::step_timer(state, cycles);
+    }
+    if (state.ly == (gbdmg::definitions::num_scanlines_per_frame -
+                     gbdmg::definitions::mode1_num_scanlines)) {
+      sdl::render(framebuffer, host);
     }
   }
   sdl::shutdown_host(host);

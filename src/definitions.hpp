@@ -52,8 +52,8 @@ constexpr auto nintendo_logo_height = 8;
 constexpr auto nintendo_logo_width = 48;
 constexpr auto title_start = 0x0134;
 constexpr auto title_end = 0x0143;
-constexpr auto display_width = 144;
-constexpr auto display_height = 160;
+constexpr auto display_width = 160;
+constexpr auto display_height = 144;
 constexpr auto display_size = display_width * display_height;
 constexpr auto cartridge_type_addr = 0x0147;
 constexpr auto program_start_addr = 0x0100;
@@ -80,6 +80,11 @@ constexpr auto num_interrupts = 5;
 constexpr auto interrupt_start = 0x0040;
 constexpr auto diff_between_interrupts = 0x08;
 
+constexpr auto io_vblank_interrupt_addr = 0x0F;
+constexpr auto io_lcdc = 0x40;
+constexpr auto io_stat = 0x41;
+constexpr auto io_lyc_addr = 0x45;
+
 constexpr auto div_register = 0x04;
 constexpr auto tima_register = 0x05;
 constexpr auto tma_register = 0x06;
@@ -92,8 +97,26 @@ constexpr auto n_flag = 0b0100'0000;
 constexpr auto h_flag = 0b0010'0000;
 constexpr auto c_flag = 0b0001'0000;
 
-constexpr auto tile_size = 8 * 8 * 2;  // width * height * depth
+constexpr auto tile_height = 8;
+constexpr auto tile_width = 8;
+constexpr auto tile_depth = 2;
+constexpr auto tile_size =
+    tile_width * tile_height * tile_depth;  // width * height * depth
 constexpr auto num_tiles_in_vram = 384;
+constexpr auto bg_width = 256;
+constexpr auto bg_height = 256;
+constexpr auto lcdc_address = 0xFF40;
+constexpr auto scy_address = 0xFF42;
+constexpr auto scx_address = 0xFF43;
+constexpr auto bgp_address = 0xFF47;
+constexpr auto wy_address = 0xFF4A;
+constexpr auto wx_address = 0xFF4B;
+constexpr auto tile_map0_start = 0x9800;
+constexpr auto tile_map1_start = 0x9C00;
+constexpr auto tile_block0_start = 0x8000;
+constexpr auto two_bytes_size = 16;
+constexpr auto tile_map_width = 32;
+constexpr auto tile_map_height = 32;
 
 namespace lcd_control {
 constexpr auto lcd_and_ppu_enable_flag = 0b1000'0000;
@@ -103,7 +126,7 @@ constexpr auto bg_and_window_tiles_flag = 0b0001'0000;
 constexpr auto bg_tile_map_area_flag = 0b0000'1000;
 constexpr auto obj_size_flag = 0b0000'0100;
 constexpr auto obj_enable_flag = 0b0000'0010;
-constexpr auto bg_and_window_enable = 0b0000'0001;
+constexpr auto bg_and_window_enable_flag = 0b0000'0001;
 }  // namespace lcd_control
 
 constexpr auto ly_scanline_register = 0xFF44;
@@ -153,6 +176,7 @@ struct GameBoyState {
   uint16_t ppu_cycles{};
   uint16_t div_counter{};
   uint16_t timer_counter{};
+  uint16_t window_line_counter{};
 };
 }  // namespace gbdmg::definitions
 

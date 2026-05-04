@@ -8,7 +8,8 @@
 #include <cstdint>
 #include <expected>
 #include <string>
-#include <vector>
+
+#include "definitions.hpp"
 
 namespace sdl {
 
@@ -22,7 +23,8 @@ struct Host {
 
 std::expected<Host, std::string> init_host();
 void shutdown_host(Host& host);
-void render(std::vector<uint8_t> data, Host& host);
+void render(std::array<uint8_t, gbdmg::definitions::display_size> data,
+            Host& host);
 
 }  // namespace sdl
 

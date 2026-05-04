@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <expected>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "definitions.hpp"
@@ -36,7 +37,7 @@ std::expected<sdl::Host, std::string> sdl::init_host() {
                                    SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 
   host.texture = SDL_CreateTexture(
-      host.renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING,
+      host.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
       gbdmg::definitions::display_width, gbdmg::definitions::display_height);
 
   SDL_SetTextureScaleMode(host.texture, SDL_ScaleMode::SDL_SCALEMODE_NEAREST);
@@ -60,12 +61,28 @@ void sdl::shutdown_host(Host& host) {
   SDL_Quit();
 }
 
-void sdl::render(std::vector<uint8_t> data, Host& host) {
+void sdl::render(std::array<uint8_t, gbdmg::definitions::display_size> data,
+                 Host& host) {
   std::array<uint32_t, gbdmg::definitions::display_size> pixels{};
   assert(data.size() == gbdmg::definitions::display_size &&
          "input data inconsistent");
   for (size_t i = 0; i < gbdmg::definitions::display_size; ++i) {
-    pixels[i] = data[i] ? 0x000000 : 0xFFFFFF;
+    switch (data[i]) {
+      case 0x00:
+        pixels[i] = 0xFFFFFFFF;  // white
+        break;
+      case 0x01:
+        pixels[i] = 0xFFAAAAAA;  // light gray
+        break;
+      case 0x02:
+        pixels[i] = 0xFF555555;  // dark gray
+        break;
+      case 0x03:
+        pixels[i] = 0xFF000000;  // black
+        break;
+      default:
+        std::unreachable();
+    }
   }
 
   SDL_UpdateTexture(host.texture, nullptr, pixels.data(),

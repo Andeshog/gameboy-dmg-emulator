@@ -15,15 +15,13 @@
 #include <vector>
 
 #include "definitions.hpp"
+#include "sdl.hpp"
 
 namespace gbdmg::utils {
 struct DataRange {
   size_t start{0};
   size_t end{1};
 };
-void shift_left_by();
-void shift_right_by();
-void mask();
 // TODO: Get and show the rest of the header info
 void cartridge_header(const std::vector<uint8_t>& data);
 std::string get_title(const std::vector<uint8_t>& data);
@@ -38,14 +36,16 @@ auto dump_hex(const Container& data, const DataRange& range) {
   SPDLOG_INFO("Dumping hex data in range [0x{:04X} - 0x{:04X}]:", range.start,
               range.end);
   for (auto i = range.start; i < range.end; ++i) {
-    SPDLOG_INFO("0x{:02X}", data[i]);
+    fmt::print("0x{:02X} ", data[i]);
   }
+  fmt::print("\n");
 }
 
 template <typename Container>
 auto dump_hex(const Container& data) {
   SPDLOG_INFO("Dumping all hex data");
-  std::ranges::for_each(data, [](auto byte) { SPDLOG_INFO("0x{:02X}", byte); });
+  std::ranges::for_each(data, [](auto byte) { fmt::print("0x{:02X} ", byte); });
+  fmt::print("\n");
 }
 
 void disassemble(const std::vector<uint8_t>& data, const DataRange& range);
@@ -64,6 +64,34 @@ constexpr auto extract_high_nibble(uint8_t byte) -> uint8_t {
   auto shifted_byte = byte >> 4;
   auto masked_byte = shifted_byte & 0xF;
   return masked_byte;
+}
+
+struct LcdControlFlags {
+  bool bg_and_window_enable{};
+  bool obj_enable{};
+  bool obj_size{};
+  bool bg_tile_map{};
+  bool bg_and_window_tiles{};
+  bool window_enable{};
+  bool window_tile_map{};
+  bool lcd_and_ppu_enable{};
+};
+
+constexpr auto get_lcd_control_flags(uint8_t lcdc) -> LcdControlFlags {
+  using namespace definitions::lcd_control;
+  auto lcdc_flags = LcdControlFlags{
+      .bg_and_window_enable =
+          static_cast<bool>(lcdc & bg_and_window_enable_flag),
+      .obj_enable = static_cast<bool>((lcdc & obj_enable_flag) >> 1),
+      .obj_size = static_cast<bool>((lcdc & obj_size_flag) >> 2),
+      .bg_tile_map = static_cast<bool>((lcdc & bg_tile_map_area_flag) >> 3),
+      .bg_and_window_tiles =
+          static_cast<bool>((lcdc & bg_and_window_tiles_flag) >> 4),
+      .window_enable = static_cast<bool>((lcdc & window_enable_flag) >> 5),
+      .window_tile_map = static_cast<bool>((lcdc & window_tile_map_flag) >> 6),
+      .lcd_and_ppu_enable =
+          static_cast<bool>((lcdc & lcd_and_ppu_enable_flag) >> 7)};
+  return lcdc_flags;
 }
 
 constexpr auto extract_low_nibble(uint8_t byte) -> uint8_t {
@@ -438,13 +466,127 @@ constexpr auto swap(definitions::GameBoyState& state, uint8_t value)
   return result;
 }
 
-constexpr auto step_ppu(definitions::GameBoyState& state, uint8_t cycles) {
+constexpr auto render_scanline(
+    definitions::GameBoyState& state,
+    std::array<uint8_t, definitions::display_size>& framebuffer) {
+  auto scanline = state.ly;
+  auto lcdc = read_memory(state, definitions::lcdc_address);
+  auto lcdc_flags = get_lcd_control_flags(lcdc);
+  auto bgp = read_memory(state, definitions::bgp_address);
+  auto scy = read_memory(state, definitions::scy_address);
+  auto scx = read_memory(state, definitions::scx_address);
+  auto wy = read_memory(state, definitions::wy_address);
+  auto wx = read_memory(state, definitions::wx_address);
+  auto tile_base_addr = 0x9800;
+  auto win_tile_base_addr = 0x9800;
+
+  if (lcdc_flags.bg_tile_map) {
+    tile_base_addr = 0x9C00;
+  }
+  if (lcdc_flags.window_tile_map) {
+    win_tile_base_addr = 0x9C00;
+  }
+
+  bool window_drawn = false;
+
+  for (auto x = 0; x < definitions::display_width; ++x) {
+    if (!lcdc_flags.bg_and_window_enable) {
+      bgp = 0;
+    }
+    bool window_enable =
+        lcdc_flags.window_enable && (scanline >= wy) && x >= (wx - 7);
+    if (!window_enable) {
+      // Step 1: find out the background location
+      auto bg_y = (scy + scanline) % definitions::bg_height;
+      auto bg_x = (scx + x) % definitions::bg_width;
+      // Step 2: find tile and pixel inside tile
+      auto tile_col = bg_x / 8;
+      auto tile_row = bg_y / 8;
+      auto pixel_x_in_tile = bg_x % 8;
+      auto pixel_y_in_tile = bg_y % 8;
+      // Step 3: look up the tile index in the map
+      auto map_addr = tile_base_addr + tile_row * 32 + tile_col;
+      auto tile_index = read_memory(state, map_addr);
+      // Step 4: turn tile index into tile data
+      auto tile_data_addr = 0;
+      if (lcdc_flags.bg_and_window_tiles) {
+        tile_data_addr = 0x8000 + tile_index * 16;
+      } else {
+        tile_data_addr = 0x9000 + static_cast<int8_t>(tile_index) * 16;
+      }
+      // Step 5: fetch the two bytes for the row of the tile
+      auto low_byte = read_memory(state, tile_data_addr + pixel_y_in_tile * 2);
+      auto high_byte =
+          read_memory(state, tile_data_addr + pixel_y_in_tile * 2 + 1);
+      // Step 6: Pull out the bit for the column
+      auto bit_index = 7 - pixel_x_in_tile;
+      auto color_id =
+          ((high_byte >> bit_index) & 1) << 1 | ((low_byte >> bit_index) & 1);
+      auto shade = (bgp >> (color_id * 2)) & 0b11;
+      framebuffer[scanline * definitions::display_width + x] = shade;
+      window_drawn = false;
+    } else {
+      auto win_y = state.window_line_counter;
+      auto win_x = x - (wx - 7);
+      auto tile_col = win_x / 8;
+      auto tile_row = win_y / 8;
+      auto pixel_x_in_tile = win_x % 8;
+      auto pixel_y_in_tile = win_y % 8;
+      auto map_addr = win_tile_base_addr + tile_row * 32 + tile_col;
+      auto tile_index = read_memory(state, map_addr);
+      auto tile_data_addr = 0;
+      if (lcdc_flags.bg_and_window_tiles) {
+        tile_data_addr = 0x8000 + tile_index * 16;
+      } else {
+        tile_data_addr = 0x9000 + static_cast<int8_t>(tile_index) * 16;
+      }
+      auto low_byte = read_memory(state, tile_data_addr + pixel_y_in_tile * 2);
+      auto high_byte =
+          read_memory(state, tile_data_addr + pixel_y_in_tile * 2 + 1);
+      auto bit_index = 7 - pixel_x_in_tile;
+      auto color_id =
+          ((high_byte >> bit_index) & 1) << 1 | ((low_byte >> bit_index) & 1);
+      auto shade = (bgp >> (color_id * 2)) & 0b11;
+      framebuffer[scanline * definitions::display_width + x] = shade;
+      window_drawn = true;
+    }
+    // OAM
+    // TODO
+  }
+  if (window_drawn) {
+    state.window_line_counter++;
+  }
+}
+
+constexpr auto step_ppu(
+    definitions::GameBoyState& state, uint8_t cycles,
+    std::array<uint8_t, definitions::display_size>& framebuffer) {
   state.ppu_cycles += cycles;
   if (state.ppu_cycles >= definitions::num_dots_per_scanline) {
     state.ppu_cycles -= definitions::num_dots_per_scanline;
+
+    if (state.ly < definitions::display_height) {
+      render_scanline(state, framebuffer);
+    }
     state.ly++;
+
+    if (state.ly == (definitions::num_scanlines_per_frame -
+                     definitions::mode1_num_scanlines)) {
+      state.io[definitions::io_vblank_interrupt_addr] |= 0x01;
+    }
+    auto lyc = state.io[definitions::io_lyc_addr];
+    auto stat = state.io[definitions::io_stat];
+    if (state.ly == lyc) {
+      state.io[definitions::io_stat] |= 0x04;
+      if (stat & definitions::io_lcdc) {
+        state.io[definitions::io_vblank_interrupt_addr] |= 0x02;
+      }
+    } else {
+      state.io[definitions::io_stat] &= ~0x04;
+    }
     if (state.ly >= definitions::num_scanlines_per_frame) {
       state.ly = 0;
+      state.window_line_counter = 0;
     }
   }
 }
