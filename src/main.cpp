@@ -26,6 +26,7 @@ while running:
 
 #include "cpu.hpp"
 #include "definitions.hpp"
+#include "ppu.hpp"
 #include "sdl.hpp"
 #include "utils.hpp"
 
@@ -118,7 +119,7 @@ int main(int argc, char** argv) {
       }
     }
     if (state.halted) {
-      gbdmg::utils::step_ppu(state, 4, framebuffer);
+      gbdmg::step_ppu(state, 4, framebuffer);
       gbdmg::utils::step_timer(state, 4);
       state.cycles += 4;
     } else {
@@ -131,7 +132,7 @@ int main(int argc, char** argv) {
       }
       auto cycles = cycle_count.value();
       state.cycles += cycles;
-      gbdmg::utils::step_ppu(state, cycles, framebuffer);
+      gbdmg::step_ppu(state, cycles, framebuffer);
       gbdmg::utils::step_timer(state, cycles);
     }
     if (state.ly == (gbdmg::definitions::num_scanlines_per_frame -
